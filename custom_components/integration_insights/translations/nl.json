@@ -1,0 +1,159 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Meet hoeveel CPU-tijd, event-loop-tijd, geheugen, statuswijzigingen, logregels en opgeslagen bestanden elke integratie gebruikt."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Integration Insights is al ingesteld.",
+      "not_supported": "Integration Insights heeft Home Assistant op 64-bit Linux nodig, bijvoorbeeld Home Assistant OS of de container-image."
+    }
+  },
+  "exceptions": {
+    "not_supported": {
+      "message": "Integration Insights heeft Home Assistant op 64-bit Linux nodig."
+    },
+    "sampler_failed": {
+      "message": "Integration Insights kon de sampler niet starten: {error}"
+    }
+  },
+  "issues": {
+    "measuring": {
+      "title": "Nog aan het meten",
+      "description": "De bevindingen beginnen zodra Home Assistant na een start tot rust is gekomen, over ongeveer {minutes} min. De andere weergaven tonen de cijfers al."
+    },
+    "measuring_incomplete": {
+      "title": "Er zijn metingen verloren gegaan",
+      "description": "In de afgelopen {minutes} minuten heeft de sampler metingen gemist of fouten gehad. De cijfers laten nog steeds zien wie het meest gebruikt, maar zijn minder nauwkeurig."
+    },
+    "busy_loop": {
+      "title": "{name} houdt Home Assistant bezig",
+      "description": "In de afgelopen {minutes} minuten gebruikte {name} de event loop {ms} ms per minuut, {share}% van alle CPU-tijd op de event loop. Zolang het draait, wacht al het andere: automatiseringen, het dashboard en andere integraties.\n\nWat je kunt doen:\n- Controleer of er een update van {name} beschikbaar is.\n- Zoek een melding, of maak er een aan, in [de issuetracker]({issues_url}) en voeg het rapport van deze pagina toe.\n- Als {name} op de integratiepagina is ingesteld, [schakel het dan een tijdje uit]({config_url}) en vergelijk."
+    },
+    "busy_loop_built_in": {
+      "title": "{name} houdt Home Assistant bezig",
+      "description": "In de afgelopen {minutes} minuten gebruikte {name} de event loop {ms} ms per minuut, {share}% van alle CPU-tijd op de event loop. Zolang het draait, wacht al het andere: automatiseringen, het dashboard en andere integraties.\n\nWat je kunt doen:\n- {name} hoort bij Home Assistant en wordt daarmee bijgewerkt. Controleer of een nieuwere versie van Home Assistant het oplost.\n- Zoek een melding, of maak er een aan, in [de issuetracker van Home Assistant]({issues_url}) en voeg het rapport van deze pagina toe.\n- Als {name} op de integratiepagina is ingesteld, [schakel het dan een tijdje uit]({config_url}) en vergelijk."
+    },
+    "busy_loop_configured": {
+      "title": "{name} houdt Home Assistant bezig",
+      "description": "In de afgelopen {minutes} minuten gebruikte {name} de event loop {ms} ms per minuut, {share}% van alle CPU-tijd op de event loop. Zolang het draait, wacht al het andere: automatiseringen, het dashboard en andere integraties.\n\nWat je kunt doen:\n- Dit werk komt uit je eigen configuratie van {name}. Controleer welke van de onderdelen zo vaak of zo lang draait, zoals een template, een query of een commando."
+    },
+    "loop_blocked": {
+      "title": "Home Assistant stond {ms} ms stil in {name}",
+      "description": "In de afgelopen {minutes} minuten stond de event loop {ms} ms aan één stuk stil. De code die op dat moment draaide hoorde bij {name}, in {function}. Zolang de loop stilstaat, beweegt er niets anders in Home Assistant: geen automatisering, geen dashboardupdate, geen andere integratie. Zo'n lange stop is meestal een aanroep die op het netwerk of een bestand wacht zonder de beurt af te staan.\n\nWat je kunt doen:\n- Controleer of er een update van {name} beschikbaar is.\n- Zoek een melding, of maak er een aan, in [de issuetracker]({issues_url}) en voeg het rapport van deze pagina toe.\n- Als {name} op de integratiepagina is ingesteld, [schakel het dan een tijdje uit]({config_url}) en vergelijk."
+    },
+    "loop_blocked_built_in": {
+      "title": "Home Assistant stond {ms} ms stil in {name}",
+      "description": "In de afgelopen {minutes} minuten stond de event loop {ms} ms aan één stuk stil. De code die op dat moment draaide hoorde bij {name}, in {function}. Zolang de loop stilstaat, beweegt er niets anders in Home Assistant: geen automatisering, geen dashboardupdate, geen andere integratie. Zo'n lange stop is meestal een aanroep die op het netwerk of een bestand wacht zonder de beurt af te staan.\n\nWat je kunt doen:\n- {name} hoort bij Home Assistant en wordt daarmee bijgewerkt. Controleer of een nieuwere versie van Home Assistant het oplost.\n- Zoek een melding, of maak er een aan, in [de issuetracker van Home Assistant]({issues_url}) en voeg het rapport van deze pagina toe.\n- Als {name} op de integratiepagina is ingesteld, [schakel het dan een tijdje uit]({config_url}) en vergelijk."
+    },
+    "loop_blocked_configured": {
+      "title": "Home Assistant stond {ms} ms stil in {name}",
+      "description": "In de afgelopen {minutes} minuten stond de event loop {ms} ms aan één stuk stil. De code die op dat moment draaide hoorde bij {name}, in {function}. Zolang de loop stilstaat, beweegt er niets anders in Home Assistant: geen automatisering, geen dashboardupdate, geen andere integratie. Zo'n lange stop is meestal een aanroep die op het netwerk of een bestand wacht zonder de beurt af te staan.\n\nWat je kunt doen:\n- Dit werk komt uit je eigen configuratie van {name}. Controleer welke van de onderdelen zo vaak of zo lang draait, zoals een template, een query of een commando."
+    },
+    "busy_states": {
+      "title": "{name} verandert te vaak van status",
+      "description": "In de afgelopen {minutes} minuten veranderde {name} de status van zijn entiteiten {per_min} keer per minuut, waarvan {attributes_only} keer alleen in de attributen. Elke wijziging komt bij de recorder, die een nieuwe rij opslaat, bij het dashboard en bij elke automatisering die de entiteit volgt. Apparaten veranderen zelden zo vaak. Meestal betekent dit dat de integratie elke meting doorgeeft, ook attributen zoals tijdstempels of signaalsterkte. Schrijfacties die niets veranderen zijn goedkoop en tellen hier niet mee.\n\nWat je kunt doen:\n- Kijk in de opties van {name} of er een update-interval is.\n- Controleer of er een update van {name} beschikbaar is.\n- Zoek een melding, of maak er een aan, in [de issuetracker]({issues_url}) en voeg het rapport van deze pagina toe."
+    },
+    "busy_states_built_in": {
+      "title": "{name} verandert te vaak van status",
+      "description": "In de afgelopen {minutes} minuten veranderde {name} de status van zijn entiteiten {per_min} keer per minuut, waarvan {attributes_only} keer alleen in de attributen. Elke wijziging komt bij de recorder, die een nieuwe rij opslaat, bij het dashboard en bij elke automatisering die de entiteit volgt. Apparaten veranderen zelden zo vaak. Meestal betekent dit dat de integratie elke meting doorgeeft, ook attributen zoals tijdstempels of signaalsterkte. Schrijfacties die niets veranderen zijn goedkoop en tellen hier niet mee.\n\nWat je kunt doen:\n- Als {name} pollt, kan polling worden uitgeschakeld in de systeemopties. De entiteiten worden dan alleen bijgewerkt als een automatisering daarom vraagt.\n- {name} hoort bij Home Assistant en wordt daarmee bijgewerkt. Controleer of een nieuwere versie van Home Assistant het oplost.\n- Zoek een melding, of maak er een aan, in [de issuetracker van Home Assistant]({issues_url}) en voeg het rapport van deze pagina toe."
+    },
+    "busy_states_configured": {
+      "title": "{name} verandert te vaak van status",
+      "description": "In de afgelopen {minutes} minuten veranderde {name} de status van zijn entiteiten {per_min} keer per minuut, waarvan {attributes_only} keer alleen in de attributen. Elke wijziging komt bij de recorder, die een nieuwe rij opslaat, bij het dashboard en bij elke automatisering die de entiteit volgt. Schrijfacties die niets veranderen zijn goedkoop en tellen hier niet mee.\n\nWat je kunt doen:\n- Deze entiteiten komen uit je eigen configuratie van {name}. Controleer wat ze activeert of bijwerkt, en of ze echt zo vaak moeten veranderen."
+    },
+    "busy_thread": {
+      "title": "{name} houdt achtergrondthreads bezig",
+      "description": "In de afgelopen {minutes} minuten gebruikten threads van {name} {ms} ms CPU per minuut. Ze draaien naast de event loop, maar kosten CPU en stroom, en dat telt op bij kleine hardware.\n\nWat je kunt doen:\n- Controleer of er een update van {name} beschikbaar is.\n- Zoek een melding, of maak er een aan, in [de issuetracker]({issues_url}) en voeg het rapport van deze pagina toe."
+    },
+    "busy_thread_built_in": {
+      "title": "{name} houdt achtergrondthreads bezig",
+      "description": "In de afgelopen {minutes} minuten gebruikten threads van {name} {ms} ms CPU per minuut. Ze draaien naast de event loop, maar kosten CPU en stroom, en dat telt op bij kleine hardware.\n\nWat je kunt doen:\n- {name} hoort bij Home Assistant en wordt daarmee bijgewerkt. Controleer of een nieuwere versie van Home Assistant het oplost.\n- Zoek een melding, of maak er een aan, in [de issuetracker van Home Assistant]({issues_url}) en voeg het rapport van deze pagina toe."
+    },
+    "busy_thread_configured": {
+      "title": "{name} houdt achtergrondthreads bezig",
+      "description": "In de afgelopen {minutes} minuten gebruikten threads van {name} {ms} ms CPU per minuut. Ze draaien naast de event loop, maar kosten CPU en stroom, en dat telt op bij kleine hardware.\n\nWat je kunt doen:\n- Dit werk komt uit je eigen configuratie van {name}. Controleer welke van de onderdelen zo vaak of zo lang draait, zoals een template, een query of een commando."
+    },
+    "busy_executor": {
+      "title": "{name} geeft steeds werk uit handen",
+      "description": "In de afgelopen {minutes} minuten voerde {name} {jobs} taken per minuut op de achtergrond uit, met {ms} ms CPU per minuut. Zoveel taken kan betekenen dat het vaker pollt of bestanden leest dan nodig is.\n\nWat je kunt doen:\n- Kijk in de opties van {name} of er een update-interval is.\n- Controleer of er een update van {name} beschikbaar is.\n- Zoek een melding, of maak er een aan, in [de issuetracker]({issues_url}) en voeg het rapport van deze pagina toe."
+    },
+    "busy_executor_built_in": {
+      "title": "{name} geeft steeds werk uit handen",
+      "description": "In de afgelopen {minutes} minuten voerde {name} {jobs} taken per minuut op de achtergrond uit, met {ms} ms CPU per minuut. Zoveel taken kan betekenen dat het vaker pollt of bestanden leest dan nodig is.\n\nWat je kunt doen:\n- Als {name} pollt, kan polling worden uitgeschakeld in de systeemopties. De entiteiten worden dan alleen bijgewerkt als een automatisering daarom vraagt.\n- {name} hoort bij Home Assistant en wordt daarmee bijgewerkt. Controleer of een nieuwere versie van Home Assistant het oplost.\n- Zoek een melding, of maak er een aan, in [de issuetracker van Home Assistant]({issues_url}) en voeg het rapport van deze pagina toe."
+    },
+    "busy_executor_configured": {
+      "title": "{name} geeft steeds werk uit handen",
+      "description": "In de afgelopen {minutes} minuten voerde {name} {jobs} taken per minuut op de achtergrond uit, met {ms} ms CPU per minuut. Zoveel taken kan betekenen dat het vaker pollt of bestanden leest dan nodig is.\n\nWat je kunt doen:\n- Dit werk komt uit je eigen configuratie van {name}. Controleer welke van de onderdelen zo vaak of zo lang draait, zoals een template, een query of een commando."
+    },
+    "heavy_executor": {
+      "title": "{name} doet zwaar werk op de achtergrond",
+      "description": "In de afgelopen {minutes} minuten gebruikten achtergrondtaken van {name} {ms} ms CPU per minuut, in {jobs} taken per minuut. Ze draaien naast de event loop, maar kosten CPU en stroom, en ze wisselen elkaar af met de event loop voor de interpreter-lock van Python.\n\nWat je kunt doen:\n- Kijk in de opties van {name} of er een update-interval is.\n- Controleer of er een update van {name} beschikbaar is.\n- Zoek een melding, of maak er een aan, in [de issuetracker]({issues_url}) en voeg het rapport van deze pagina toe."
+    },
+    "heavy_executor_built_in": {
+      "title": "{name} doet zwaar werk op de achtergrond",
+      "description": "In de afgelopen {minutes} minuten gebruikten achtergrondtaken van {name} {ms} ms CPU per minuut, in {jobs} taken per minuut. Ze draaien naast de event loop, maar kosten CPU en stroom, en ze wisselen elkaar af met de event loop voor de interpreter-lock van Python.\n\nWat je kunt doen:\n- Als {name} pollt, kan polling worden uitgeschakeld in de systeemopties. De entiteiten worden dan alleen bijgewerkt als een automatisering daarom vraagt.\n- {name} hoort bij Home Assistant en wordt daarmee bijgewerkt. Controleer of een nieuwere versie van Home Assistant het oplost.\n- Zoek een melding, of maak er een aan, in [de issuetracker van Home Assistant]({issues_url}) en voeg het rapport van deze pagina toe."
+    },
+    "heavy_executor_configured": {
+      "title": "{name} doet zwaar werk op de achtergrond",
+      "description": "In de afgelopen {minutes} minuten gebruikten achtergrondtaken van {name} {ms} ms CPU per minuut, in {jobs} taken per minuut. Ze draaien naast de event loop, maar kosten CPU en stroom, en ze wisselen elkaar af met de event loop voor de interpreter-lock van Python.\n\nWat je kunt doen:\n- Dit werk komt uit je eigen configuratie van {name}. Controleer welke van de onderdelen zo vaak of zo lang draait, zoals een template, een query of een commando."
+    },
+    "loop_waits": {
+      "title": "De event loop wacht vaak",
+      "description": "In de afgelopen {minutes} minuten was de event loop {ms} ms per minuut langer bezig dan hij de CPU gebruikte. Hij stond te wachten: op een blokkerende aanroep zoals het lezen van een bestand of het netwerk, op een drukke thread die de interpreter-lock van Python vasthield, of op een vrije CPU-kern. Home Assistant doet niets anders zolang hij wacht.\n\nWat je kunt doen:\n- Zoek in het logboek naar \"Detected blocking call\"; daar staat de integratie bij.\n- Open in de CPU-weergave de integraties bovenaan. Een wandkloktijd onder \"Event loop callbacks\" die ver boven hun \"Loop ms/min\" ligt, wijst naar degene die wacht."
+    },
+    "growing_resources": {
+      "title": "{name} lekt mogelijk geheugen",
+      "description": "Tussen de laatste twee geheugensnapshots heeft {name} {what} toegevoegd en niet vrijgegeven. Als dit uren blijft groeien, stijgt het geheugengebruik tot Home Assistant herstart.\n\nWat je kunt doen:\n- Maak later nog een snapshot.\n- Blijven de cijfers groeien, meld het dan in [de issuetracker]({issues_url}) met het rapport van deze pagina.\n- Controleer of er een update van {name} beschikbaar is."
+    },
+    "growing_resources_built_in": {
+      "title": "{name} lekt mogelijk geheugen",
+      "description": "Tussen de laatste twee geheugensnapshots heeft {name} {what} toegevoegd en niet vrijgegeven. Als dit uren blijft groeien, stijgt het geheugengebruik tot Home Assistant herstart.\n\nWat je kunt doen:\n- Maak later nog een snapshot.\n- Blijven de cijfers groeien, meld het dan in [de issuetracker van Home Assistant]({issues_url}) met het rapport van deze pagina.\n- {name} hoort bij Home Assistant en wordt daarmee bijgewerkt. Controleer of een nieuwere versie van Home Assistant het oplost."
+    },
+    "growing_resources_configured": {
+      "title": "{name} lekt mogelijk geheugen",
+      "description": "Tussen de laatste twee geheugensnapshots heeft {name} {what} toegevoegd en niet vrijgegeven. Als dit uren blijft groeien, stijgt het geheugengebruik tot Home Assistant herstart.\n\nWat je kunt doen:\n- Deze komen uit je eigen configuratie van {name}. Heb je tussen de snapshots onderdelen toegevoegd of gewijzigd, maak dan twee nieuwe snapshots om te vergelijken."
+    },
+    "big_attributes": {
+      "title": "{name} schrijft grote attributen",
+      "description": "In de afgelopen {minutes} minuten wijzigden de entiteiten van {name} voor {kib} KiB per minuut aan attributen, geteld bij elke wijziging en zoals de recorder ze serialiseert. Open dashboards ontvangen de gewijzigde attributen. De recorder slaat attributen boven 16 KiB niet op en logt in plaats daarvan bij elke zo'n wijziging een waarschuwing.\n\nWat je kunt doen:\n- Sluit de entiteiten uit van de recorder als je hun geschiedenis niet nodig hebt.\n- Controleer of er een update van {name} beschikbaar is.\n- Zoek een melding, of maak er een aan, in [de issuetracker]({issues_url}) en voeg het rapport van deze pagina toe."
+    },
+    "big_attributes_built_in": {
+      "title": "{name} schrijft grote attributen",
+      "description": "In de afgelopen {minutes} minuten wijzigden de entiteiten van {name} voor {kib} KiB per minuut aan attributen, geteld bij elke wijziging en zoals de recorder ze serialiseert. Open dashboards ontvangen de gewijzigde attributen. De recorder slaat attributen boven 16 KiB niet op en logt in plaats daarvan bij elke zo'n wijziging een waarschuwing.\n\nWat je kunt doen:\n- Sluit de entiteiten uit van de recorder als je hun geschiedenis niet nodig hebt.\n- {name} hoort bij Home Assistant en wordt daarmee bijgewerkt. Controleer of een nieuwere versie van Home Assistant het oplost.\n- Zoek een melding, of maak er een aan, in [de issuetracker van Home Assistant]({issues_url}) en voeg het rapport van deze pagina toe."
+    },
+    "big_attributes_configured": {
+      "title": "{name} schrijft grote attributen",
+      "description": "In de afgelopen {minutes} minuten wijzigden de entiteiten van {name} voor {kib} KiB per minuut aan attributen, geteld bij elke wijziging en zoals de recorder ze serialiseert. Open dashboards ontvangen de gewijzigde attributen. De recorder slaat attributen boven 16 KiB niet op en logt in plaats daarvan bij elke zo'n wijziging een waarschuwing.\n\nWat je kunt doen:\n- Sluit de entiteiten uit van de recorder als je hun geschiedenis niet nodig hebt.\n- Deze entiteiten komen uit je eigen configuratie van {name}. Controleer welke attributen het instelt, en of ze echt zo vaak moeten veranderen."
+    },
+    "noisy_logs": {
+      "title": "{name} logt veel waarschuwingen",
+      "description": "In de afgelopen {minutes} minuten werden er {per_min} waarschuwingen en fouten per minuut gelogd door of over {name}, waarvan {errors} fouten. Elke regel wordt opgemaakt en naar het logboek geschreven, en een constante stroom verbergt de berichten die ertoe doen.\n\nWat je kunt doen:\n- Open het logboek en kijk wat er gemeld wordt. Vaak is het een apparaat dat niet bereikbaar is of een instelling die aandacht nodig heeft.\n- Controleer of er een update van {name} beschikbaar is.\n- Zoek een melding, of maak er een aan, in [de issuetracker]({issues_url}) en voeg het rapport van deze pagina toe."
+    },
+    "noisy_logs_built_in": {
+      "title": "{name} logt veel waarschuwingen",
+      "description": "In de afgelopen {minutes} minuten werden er {per_min} waarschuwingen en fouten per minuut gelogd door of over {name}, waarvan {errors} fouten. Elke regel wordt opgemaakt en naar het logboek geschreven, en een constante stroom verbergt de berichten die ertoe doen.\n\nWat je kunt doen:\n- Open het logboek en kijk wat er gemeld wordt. Vaak is het een apparaat dat niet bereikbaar is of een instelling die aandacht nodig heeft.\n- {name} hoort bij Home Assistant en wordt daarmee bijgewerkt. Controleer of een nieuwere versie van Home Assistant het oplost.\n- Zoek een melding, of maak er een aan, in [de issuetracker van Home Assistant]({issues_url}) en voeg het rapport van deze pagina toe."
+    },
+    "noisy_logs_configured": {
+      "title": "{name} logt veel waarschuwingen",
+      "description": "In de afgelopen {minutes} minuten werden er {per_min} waarschuwingen en fouten per minuut gelogd door of over {name}, waarvan {errors} fouten. Elke regel wordt opgemaakt en naar het logboek geschreven, en een constante stroom verbergt de berichten die ertoe doen.\n\nWat je kunt doen:\n- De berichten komen uit je eigen configuratie van {name}. Open het logboek om te zien welk deel, en los het op of zet het uit."
+    },
+    "debug_logging": {
+      "title": "Debuglogboekregistratie voor {name} staat aan",
+      "description": "In de afgelopen {minutes} minuten logde {name} {per_min} debugregels per minuut. Debuglogboekregistratie is aangezet en aan blijven staan, en elke regel wordt opgemaakt en naar het logboek geschreven.\n\nWat je kunt doen:\n- Heb je wat je nodig hebt, [open dan {name}]({config_url}) en zet debuglogboekregistratie uit.\n- Controleer het logger-gedeelte van je configuration.yaml op een debugniveau dat je niet meer nodig hebt."
+    },
+    "debug_logging_built_in": {
+      "title": "Debuglogboekregistratie voor {name} staat aan",
+      "description": "In de afgelopen {minutes} minuten logde {name} {per_min} debugregels per minuut. Debuglogboekregistratie is aangezet en aan blijven staan, en elke regel wordt opgemaakt en naar het logboek geschreven.\n\nWat je kunt doen:\n- Heb je wat je nodig hebt, [open dan {name}]({config_url}) en zet debuglogboekregistratie uit.\n- Controleer het logger-gedeelte van je configuration.yaml op een debugniveau dat je niet meer nodig hebt."
+    },
+    "busy_storage": {
+      "title": "{name} schrijft vaak bestanden",
+      "description": "In de afgelopen {minutes} minuten sloeg {name} zijn bestanden {per_min} keer per minuut op, {kib} KiB per minuut. Elke keer opslaan vervangt een heel bestand, wat de SD-kaart van een Raspberry Pi en andere flashopslag laat slijten.\n\nWat je kunt doen:\n- Controleer of er een update van {name} beschikbaar is.\n- Zoek een melding, of maak er een aan, in [de issuetracker]({issues_url}) en voeg het rapport van deze pagina toe."
+    },
+    "busy_storage_built_in": {
+      "title": "{name} schrijft vaak bestanden",
+      "description": "In de afgelopen {minutes} minuten sloeg {name} zijn bestanden {per_min} keer per minuut op, {kib} KiB per minuut. Elke keer opslaan vervangt een heel bestand, wat de SD-kaart van een Raspberry Pi en andere flashopslag laat slijten.\n\nWat je kunt doen:\n- {name} hoort bij Home Assistant en wordt daarmee bijgewerkt. Controleer of een nieuwere versie van Home Assistant het oplost.\n- Zoek een melding, of maak er een aan, in [de issuetracker van Home Assistant]({issues_url}) en voeg het rapport van deze pagina toe."
+    }
+  }
+}
