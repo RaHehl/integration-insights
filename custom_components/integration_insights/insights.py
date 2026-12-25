@@ -2,8 +2,9 @@
 
 import asyncio
 from collections import Counter, deque
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from datetime import timedelta
+from itertools import islice
 import logging
 import math
 import threading
@@ -19,7 +20,7 @@ from homeassistant.const import (
     MATCH_ALL,
 )
 from homeassistant.core import CALLBACK_TYPE, CoreState, Event, HomeAssistant, callback
-from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.entity import entity_sources
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.json import json_bytes
@@ -42,6 +43,7 @@ from .collector import (
     BlockRecord,
     CallbackRecord,
     Collector,
+    RegistryUpdates,
     StateWrites,
 )
 from .const import DOMAIN
@@ -64,6 +66,8 @@ from .outputs import LogCounter, StoreCounter, logger_domain, store_domain
 from .sampler import Sampler, SamplerError
 
 _LOGGER = logging.getLogger(__name__)
+# Entries to look through for one that was just deleted
+MAX_DELETED_LOOKUPS = 10
 DRAIN_INTERVAL = timedelta(seconds=10)
 TOP_ENTITIES = 20
 # States set by hand under made-up entity ids must not grow the cache forever
@@ -125,6 +129,8 @@ class Insights:
         self._pending_attributes: list[tuple[str, str, Any]] = []
         # domain -> [changes, reports, entities], filled by the event filters
         self._state_writes: dict[str, list[Any]] = {}
+        # domain -> [updates, changed fields]
+        self._registry_updates: dict[str, tuple[list[int], Counter[str]]] = {}
         self.logs = LogCounter()
         self.stores = StoreCounter()
         self._logger_domains: dict[str, str] = {}
@@ -317,12 +323,27 @@ class Insights:
             """Only the filters do the work."""
 
         @callback
-        def registry_updated(_event: Any) -> None:
+        def entity_updated(event: Event[Any]) -> None:
             platforms.clear()
+            entity_id = event.data["entity_id"]
+            self._count_registry_update(
+                "entity",
+                owner(entity_id) or self._removed_entity_owner(entity_id),
+                event.data,
+            )
+
+        @callback
+        def device_updated(event: Event[Any]) -> None:
+            self._count_registry_update(
+                "device", self._device_owner(event.data), event.data
+            )
 
         self._unsub_states = [
             self.hass.bus.async_listen(
-                er.EVENT_ENTITY_REGISTRY_UPDATED, registry_updated
+                er.EVENT_ENTITY_REGISTRY_UPDATED, entity_updated
+            ),
+            self.hass.bus.async_listen(
+                dr.EVENT_DEVICE_REGISTRY_UPDATED, device_updated
             ),
             self.hass.bus.async_listen(
                 EVENT_STATE_CHANGED, never, event_filter=changed
@@ -331,6 +352,38 @@ class Insights:
                 EVENT_STATE_REPORTED, never, event_filter=reported
             ),
         ]
+
+    def _count_registry_update(
+        self, registry: str, domain: str | None, data: Mapping[str, Any]
+    ) -> None:
+        """Count an update of a registry entry, by the fields it changed."""
+        count, fields = self._registry_updates.setdefault(
+            domain or "core", ([0], Counter())
+        )
+        count[0] += 1
+        # A new or removed entry changes no field, its action says what happened
+        for name in data.get("changes") or (data["action"],):
+            fields[f"{registry}: {name}"] += 1
+
+    def _removed_entity_owner(self, entity_id: str) -> str | None:
+        """Return the integration of an entity that was just removed."""
+        deleted = er.async_get(self.hass).deleted_entities
+        # The newest entry is the last one
+        for key in islice(reversed(deleted), MAX_DELETED_LOOKUPS):
+            if deleted[key].entity_id == entity_id:
+                return deleted[key].platform
+        return None
+
+    def _device_owner(self, data: Mapping[str, Any]) -> str | None:
+        """Return the integration of a device, also when it was just removed."""
+        if (device := dr.async_get(self.hass).async_get(data["device_id"])) is not None:
+            entry_id = device.primary_config_entry
+        else:
+            entry_id = (data.get("device") or {}).get("primary_config_entry")
+        if entry_id is None:
+            return None
+        entry = self.hass.config_entries.async_get_entry(entry_id)
+        return entry.domain if entry is not None else None
 
     def _state_row(self, platform: str) -> list[Any]:
         if (row := self._state_writes.get(platform)) is None:
@@ -466,6 +519,15 @@ class Insights:
                 now,
             )
             writes.clear()
+        if registry_updates := self._registry_updates:
+            self.collector.add_registry_updates(
+                [
+                    RegistryUpdates(domain, count[0], fields)
+                    for domain, (count, fields) in registry_updates.items()
+                ],
+                now,
+            )
+            registry_updates.clear()
         library_map = self.collector.library_map
         components = self.hass.config.top_level_components
         logger_domains = self._logger_domains

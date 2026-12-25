@@ -154,6 +154,18 @@
     "busy_storage_built_in": {
       "title": "{name} writes files often",
       "description": "Over the last {minutes} minutes, {name} saved its files {per_min} times a minute, {kib} KiB a minute. Each save replaces a whole file, which wears out the SD card of a Raspberry Pi and other flash storage.\n\nWhat you can do:\n- {name} is part of Home Assistant and updates with it. Check whether a newer Home Assistant fixes it.\n- Look for a report, or open one, at [the Home Assistant issue tracker]({issues_url}), and add the report from this page."
+    },
+    "busy_registry": {
+      "title": "{name} keeps changing the registry",
+      "description": "Over the last {minutes} minutes, {name} changed entries of the entity or device registry {updates} times a minute. Home Assistant saved the registry {saves} times a minute because of that. Each save replaces the whole file, which can be tens of megabytes on a large system and wears out the SD card of a Raspberry Pi and other flash storage. Entries rarely change once everything is set up, so a steady stream usually means that a value flips back and forth.\n\nWhat you can do:\n- Check whether something reloads {name} regularly, such as an automation.\n- Check whether an update of {name} is available.\n- Look for a report, or open one, at [the issue tracker]({issues_url}), and add the report from this page. The details name the fields that change."
+    },
+    "busy_registry_built_in": {
+      "title": "{name} keeps changing the registry",
+      "description": "Over the last {minutes} minutes, {name} changed entries of the entity or device registry {updates} times a minute. Home Assistant saved the registry {saves} times a minute because of that. Each save replaces the whole file, which can be tens of megabytes on a large system and wears out the SD card of a Raspberry Pi and other flash storage. Entries rarely change once everything is set up, so a steady stream usually means that a value flips back and forth.\n\nWhat you can do:\n- Check whether something reloads {name} regularly, such as an automation.\n- {name} is part of Home Assistant and updates with it. Check whether a newer Home Assistant fixes it.\n- Look for a report, or open one, at [the Home Assistant issue tracker]({issues_url}), and add the report from this page. The details name the fields that change."
+    },
+    "busy_registry_configured": {
+      "title": "{name} keeps changing the registry",
+      "description": "Over the last {minutes} minutes, {name} changed entries of the entity or device registry {updates} times a minute. Home Assistant saved the registry {saves} times a minute because of that. Each save replaces the whole file, which can be tens of megabytes on a large system and wears out the SD card of a Raspberry Pi and other flash storage. Entries rarely change once everything is set up, so a steady stream usually means that a value flips back and forth.\n\nWhat you can do:\n- These entities come from your own configuration of {name}. Check whether something reloads it regularly, such as an automation.\n- The details name the fields that change. If it is a name, icon or unit set by a template, check whether that has to change."
     }
   }
 }
