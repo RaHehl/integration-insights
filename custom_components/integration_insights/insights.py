@@ -186,12 +186,14 @@ class Insights:
         self.logs.install()
         if not self.stores.install():
             _LOGGER.debug("This Home Assistant saves files in a way not counted here")
-        self.sampler.skip_codes = frozenset(
-            {
+        self.sampler.skip_code_ids = frozenset(
+            id(code)
+            for code in (
                 self.loop_timing.wrapper_code,
                 *self.background.wrapper_codes,
-                *([self.stores.wrapper_code] if self.stores.wrapper_code else []),
-            }
+                self.stores.wrapper_code,
+            )
+            if code is not None
         )
         self._listen_state_writes()
         self._wall_ns = time.perf_counter_ns()
@@ -230,7 +232,7 @@ class Insights:
         self.logs.uninstall()
         self.stores.uninstall()
         self.sampler.select_wrapper = None
-        self.sampler.skip_codes = frozenset()
+        self.sampler.skip_code_ids = frozenset()
         for unsub in self._unsub_states:
             unsub()
         self._unsub_states.clear()

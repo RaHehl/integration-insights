@@ -540,7 +540,7 @@ async def test_attribute_size_is_what_the_recorder_serializes(
         del hass.data["recorder_instance"]
     # Saves belong to whoever saves: the wrapper looks like the original and
     # the sampler looks through it
-    assert insights.stores.wrapper_code in insights.sampler.skip_codes
+    assert id(insights.stores.wrapper_code) in insights.sampler.skip_code_ids
     assert await hass.config_entries.async_unload(entry.entry_id)
 
 

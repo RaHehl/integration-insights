@@ -209,8 +209,10 @@ class Sampler:
         self._next_ns = interval_ns
         # Code of a wrapper around the selector's select(), still idle time.
         self.select_wrapper: Any = None
-        # Code objects of our own wrappers on the loop's path, left out of stacks.
-        self.skip_codes: frozenset[Any] = frozenset()
+        # Our own wrappers on the loop's path, left out of stacks. The ids of their
+        # code: hashing or comparing a code object reads its bytecode, and that
+        # crashes the interpreter when the code is protected, for example by PyArmor.
+        self.skip_code_ids: frozenset[int] = frozenset()
         self._platforms = platform_domains()
         self._file_cache: dict[str, tuple[int, str | None]] = {}
         self._module_cache: dict[str, str | None] = {}
@@ -388,13 +390,13 @@ class Sampler:
             )
         f = frame
         depth = 0
-        skip_codes = self.skip_codes
+        skip_code_ids = self.skip_code_ids
         while f is not None and depth < MAX_DEPTH:
             depth += 1
             code = f.f_code
             # A wrapper of ours in the middle of a stack is left out; as the
             # innermost frame it is running its own code, which is our cost
-            if code in skip_codes and depth > 1:
+            if id(code) in skip_code_ids and depth > 1:
                 f = f.f_back
                 continue
             info = file_cache.get(code.co_filename)
