@@ -59,7 +59,7 @@ The CPU view lists every integration with its time on the event loop and in the 
 
 "Copy as text" gives all of it in one block for an issue or a profiler session. The diagnostics download has the same numbers as JSON.
 
-The Logs view lists warnings, errors and debug lines per integration, with the loggers behind them, and the files each integration saves through Home Assistant's storage helper.
+The Logs view lists warnings, errors and debug lines per integration, with the loggers behind them, the files each integration saves through Home Assistant's storage helper, and how often it changes the entity and device registry, with the fields it changes.
 
 The Memory view walks the Python heap on request and splits it by integration, library and Home Assistant itself, with listeners, dispatcher connections, timers and tasks per integration. A second snapshot shows what changed.
 
@@ -74,6 +74,7 @@ The Memory view walks the Python heap on request and splits it by integration, l
 - The size of attributes is measured only when they change, as the recorder serializes them: attributes an integration leaves out of the history and entities the recorder excludes do not count. Home Assistant keeps the old attributes object when nothing in it changed, so measuring unchanged writes costs nothing. The recorder serializes the attributes on every state change, which is not counted here. The measuring runs in a callback of its own, so it counts as measuring cost and not as the integration's.
 - Log records are counted by a handler on the root logger, by logger and level. They are not formatted or written a second time. A record that names the integration it is about counts for that integration: the recorder's warnings about attributes it cannot store count for the entity's integration, as evidence and not as warnings it logged, and a failed service call counts for the integration its error names, else for the service's domain. An automation's or script's own line about the failed step stays with it. Entity platforms, the homeassistant integration, the recorder, HTTP and the APIs log for all integrations, so the rest of their records count for core.
 - Files saved through Home Assistant's storage helper are counted with their size, by storage key.
+- Updates of the entity and device registry are counted by integration and changed field. Home Assistant saves a registry once for all updates within ten seconds, so the finding goes by how often there are any: reloading a thousand entities is one save, a value that flips every minute is one each time.
 - Executor jobs are timed exactly with the worker thread's CPU clock. A job goes to the integration whose callable it runs, else to the one that submitted it. Other threads are read from `/proc` every 10 seconds. A pool thread is charged to what it runs, and for anyio to the task waiting for it.
 
 ### Cost
@@ -82,7 +83,7 @@ The panel shows its own cost under "Measuring costs": sampling, timing the callb
 
 ## Privacy
 
-Reports contain code locations (file, function, line), integration domains, thread names, logger names, storage keys and the IDs of config entries, devices and entities, including the entities that write state most. Entity IDs can say something about your home, such as `light.bedroom`. Thread names are chosen by integrations and libraries and can contain a host name or address. Look before you post a report. Reports contain no arguments, values, entity states or local paths. Names of entries, devices and entities only appear in the panel and in "Copy as text", not in the diagnostics download.
+Reports contain code locations (file, function, line), integration domains, thread names, logger names, storage keys, names of registry fields and the IDs of config entries, devices and entities, including the entities that write state most. Entity IDs can say something about your home, such as `light.bedroom`. Thread names are chosen by integrations and libraries and can contain a host name or address. Look before you post a report. Reports contain no arguments, values, entity states or local paths. Names of entries, devices and entities only appear in the panel and in "Copy as text", not in the diagnostics download.
 
 Nothing leaves Home Assistant. The integration sends no data anywhere.
 

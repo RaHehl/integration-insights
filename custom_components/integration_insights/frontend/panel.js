@@ -63,6 +63,10 @@ const logSummary = (lg) =>
     ? `. ${amount(lg.oversized_per_min)} of the warnings are the recorder's, about attributes it cannot store`
     : "");
 
+const registrySummary = (registry) =>
+  `${amount(registry.updates_per_min)} updates per minute, ` +
+  `${amount(registry.saves_per_min)} saves of the registry per minute.`;
+
 // A rate that may be missing: an empty cell is clearer than a zero
 const rate = (value) => (value ? amount(value) : "");
 
@@ -82,6 +86,7 @@ const FINDING_VIEWS = {
   noisy_logs: ["logs", "logs:"],
   debug_logging: ["logs", "logs:"],
   busy_storage: ["logs", "files:"],
+  busy_registry: ["logs", "registry:"],
   growing_resources: ["memory", ""],
 };
 
@@ -434,6 +439,8 @@ class IntegrationInsightsPanel extends HTMLElement {
     this._logsAscending = false;
     this._filesSort = "store_writes_per_min";
     this._filesAscending = false;
+    this._registrySort = "registry_updates_per_min";
+    this._registryAscending = false;
     this._findings = undefined;
     this._memory = undefined;
     this._memExpanded = new Set();
@@ -614,8 +621,8 @@ class IntegrationInsightsPanel extends HTMLElement {
         this._sortAscending = false;
       }
       this._render();
-    } else if (action === "sort-logs" || action === "sort-files") {
-      const which = action === "sort-logs" ? "_logs" : "_files";
+    } else if (action === "sort-logs" || action === "sort-files" || action === "sort-registry") {
+      const which = `_${action.slice("sort-".length)}`;
       if (this[`${which}Sort`] === value) this[`${which}Ascending`] = !this[`${which}Ascending`];
       else {
         this[`${which}Sort`] = value;
@@ -799,6 +806,12 @@ class IntegrationInsightsPanel extends HTMLElement {
       lines.push(`Storage writes: ${st.writes_per_min} per min, ${st.kib_per_min} KiB per min`);
       for (const [key, value] of Object.entries(st.files)) {
         lines.push(`- ${key}: ${value} per min`);
+      }
+    }
+    if (item.registry) {
+      lines.push(`Registry updates: ${registrySummary(item.registry)}`);
+      for (const [name, value] of Object.entries(item.registry.fields)) {
+        lines.push(`- ${name}: ${value} per min`);
       }
     }
     if (item.stall) {
@@ -1123,6 +1136,7 @@ class IntegrationInsightsPanel extends HTMLElement {
     );
     const storesCounted = report.sampler?.stores_counted !== false;
     const saving = all.filter((item) => item.store_writes_per_min);
+    const registering = all.filter((item) => item.registry_updates_per_min);
     const sorted = (items, key, ascending) =>
       [...items].sort(
         (a, b) => (ascending ? 1 : -1) * ((a[key] || 0) - (b[key] || 0)) || a.domain.localeCompare(b.domain)
@@ -1140,6 +1154,9 @@ class IntegrationInsightsPanel extends HTMLElement {
       <div class="tile"><div class="label">Saved files</div>
         <div class="value">${storesCounted ? `${amount(sum(saving, "store_writes_per_min"))} per min` : "not counted"}</div>
         <div class="sub">${storesCounted ? `${amount(sum(saving, "store_kib_per_min"))} KiB per min, every save replaces a whole file` : "not on this version of Home Assistant"}</div></div>
+      <div class="tile"><div class="label">Registry updates</div>
+        <div class="value">${amount(sum(registering, "registry_updates_per_min"))} per min</div>
+        <div class="sub">changes to entity and device entries, such as a name or a unit</div></div>
       <div class="tile"><div class="label">Window</div>
         <div class="value">${report.window_minutes} min</div>
         <div class="sub">counted where they happen, exactly</div></div>
@@ -1148,7 +1165,7 @@ class IntegrationInsightsPanel extends HTMLElement {
       const key = `${table}:${item.domain}`;
       const expanded = this._expanded.has(key);
       const name = this._displayName(item.domain);
-      return `<div class="row ${table === "files" ? "files" : "states"}" data-action="toggle" data-value="${escapeHtml(key)}" role="button" tabindex="0" aria-expanded="${expanded}">
+      return `<div class="row ${table === "logs" ? "states" : "files"}" data-action="toggle" data-value="${escapeHtml(key)}" role="button" tabindex="0" aria-expanded="${expanded}">
           <div class="name">
             <div class="title"><svg class="chev" viewBox="0 0 24 24"><path fill="currentColor" d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"></path></svg>
               <span>${escapeHtml(name)}</span></div>
@@ -1177,6 +1194,9 @@ class IntegrationInsightsPanel extends HTMLElement {
     const fileRows = sorted(saving, this._filesSort, this._filesAscending)
       .map((item) => row("files", item, [rate(item.store_writes_per_min), amount(item.store_kib_per_min || 0)]))
       .join("");
+    const registryRows = sorted(registering, this._registrySort, this._registryAscending)
+      .map((item) => row("registry", item, [rate(item.registry_updates_per_min), rate(item.registry_saves_per_min)]))
+      .join("");
     const logs = logged.length
       ? `<div class="card">
         <div class="card-head states"><div>Log</div>${header("sort-logs", this._logsSort, this._logsAscending, [
@@ -1196,9 +1216,16 @@ class IntegrationInsightsPanel extends HTMLElement {
             ? "No files saved in this window."
             : "Saved files are not counted on this version of Home Assistant."
         }</div></div>`;
+    const registry = registering.length
+      ? `<div class="card">
+        <div class="card-head files"><div>Registry updates</div>${header("sort-registry", this._registrySort, this._registryAscending, [
+          ["registry_updates_per_min", "Updates|Upd."],
+          ["registry_saves_per_min", "Saves"],
+        ])}</div>${registryRows}</div>`
+      : `<div class="card"><div class="message">No registry updates in this window.</div></div>`;
     const updated = this._updated ? this._updated.toLocaleTimeString() : "";
-    return `${tiles}${logs}${files}
-      <div class="footer">Per minute. Log records are counted by logger as they reach Home Assistant's log, files when they are saved through Home Assistant's storage helper. Updated ${updated}</div>`;
+    return `${tiles}${logs}${files}${registry}
+      <div class="footer">Per minute. Log records are counted by logger as they reach Home Assistant's log, files when they are saved through Home Assistant's storage helper. Registry updates are changes to entries of the entity and device registry. Updated ${updated}</div>`;
   }
 
   _renderOutputDetail(table, brief) {
@@ -1217,6 +1244,10 @@ class IntegrationInsightsPanel extends HTMLElement {
     }
     if (table === "files" && item.storage) {
       parts.push(`<h3>Files saved most</h3><div class="pairs">${chips(item.storage.files, "/min")}</div>`);
+    }
+    if (table === "registry" && item.registry) {
+      parts.push(`<p class="note">${registrySummary(item.registry)}</p>`);
+      parts.push(`<h3>What changed most</h3><div class="pairs">${chips(item.registry.fields, "/min")}</div>`);
     }
     return `<div class="detail">${parts.join("") || `<p class="note">Nothing in this window.</p>`}</div>`;
   }
@@ -1267,6 +1298,7 @@ class IntegrationInsightsPanel extends HTMLElement {
         : `${notices} ${notices === 1 ? "thing" : "things"} worth a look`;
     const parts = ["time on the event loop", "background threads and jobs", "state writes", "logs"];
     if (this._data?.report?.sampler?.stores_counted !== false) parts.push("saved files");
+    parts.push("registry updates");
     if (this._memory?.memory?.latest?.previous_taken) parts.push("memory snapshots");
     const checked = `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`;
     const state = measuring ? "info" : verdict;
@@ -1405,6 +1437,14 @@ class IntegrationInsightsPanel extends HTMLElement {
         .join("");
       parts.push(
         `<h3>Saved files</h3><p class="note">${amount(st.writes_per_min)} saves per minute, ${amount(st.kib_per_min)} KiB per minute.</p><div class="pairs">${chips}</div>`
+      );
+    }
+    if (item.registry) {
+      const chips = Object.entries(item.registry.fields)
+        .map(([key, value]) => `<span class="chip">${escapeHtml(key)} · ${value}/min</span>`)
+        .join("");
+      parts.push(
+        `<h3>Registry updates</h3><p class="note">${registrySummary(item.registry)}</p><div class="pairs">${chips}</div>`
       );
     }
     if (item.stall) {
