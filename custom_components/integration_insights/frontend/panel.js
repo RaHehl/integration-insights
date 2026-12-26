@@ -6,10 +6,449 @@ const WINDOWS = [5, 15, 60];
 const MENU_ICON =
   "M3,6H21V8H3V6M3,11H21V13H3V11M3,16H21V18H3V16Z";
 
-const CORE_NOTE =
-  "Home Assistant itself, plus work that no single integration can be " +
-  "blamed for, such as a library several integrations share or a protocol " +
-  "implemented in compiled code.";
+// Panel texts follow the language of Home Assistant. Finding texts come
+// translated from the backend. A key missing in a language falls back to
+// English. "{name}" is replaced by the value passed for it. Column labels
+// carry a short form for phones after "|".
+const STRINGS = {
+  en: {
+    menu: "Menu",
+    minutes: "{minutes} min",
+    view: "View",
+    time_window: "Time window",
+    view_overview: "Overview",
+    view_cpu: "CPU",
+    view_states: "States",
+    view_logs: "Logs",
+    view_memory: "Memory",
+    download_report: "Download report",
+    take_snapshot: "Take snapshot",
+    taking_snapshot: "Taking snapshot…",
+    loading: "Loading…",
+    none: "none",
+    per_min: "{value} per min",
+    kib_per_min: "{value} KiB per min",
+    ms_per_min: "{value} ms/min",
+    mib: "{value} MiB",
+    window: "Window",
+    col_integration: "Integration",
+    // CPU
+    event_loop_cpu: "Event loop CPU",
+    of_one_core: "{value} of one core",
+    event_loop_busy: "Event loop busy",
+    event_loop_busy_sub: "wall time, includes waits for the GIL or blocking calls",
+    background_cpu: "Background CPU",
+    background_cpu_sub: "executor {executor} · threads {threads}",
+    samples: "{count} samples",
+    measuring_costs: "Measuring costs",
+    measuring_costs_sub: "sampling {sampling} · timing {timing} · own work {own}",
+    sampler: "Sampler",
+    sampler_problems: "{count} problems",
+    sampler_ok: "OK",
+    sampler_sub: "lost {lost} · errors {errors} · slowdowns {slowdowns}",
+    no_samples: "No samples yet. The loop has been idle.",
+    few_samples: "few samples",
+    few_samples_title: "Fewer than 20 samples: the number is rough",
+    col_loop: "Loop ms/min|Loop",
+    col_background: "Background|Bg.",
+    col_core: "of a core|Core",
+    col_samples: "Samples",
+    cpu_footer:
+      "CPU time on the event loop, sampled every {interval} ms of loop CPU. Callbacks, executor jobs " +
+      "and threads are measured exactly. Updated {time}",
+    // States
+    changes: "Changes",
+    changes_sub: "the state changed. Recorded, sent to the dashboard and every listener",
+    attributes_only: "Attributes only",
+    attributes_only_sub: "same state, other attributes. Costs as much as a change",
+    repeated: "Repeated",
+    repeated_sub: "nothing changed. Cheap, only the last reported time moves",
+    changed_attributes: "Changed attributes",
+    changed_attributes_sub: "serialized for the recorder and sent to dashboards on each change",
+    busiest: "Busiest",
+    writes_per_min: "{value} writes per min",
+    no_state_writes_yet: "no state writes yet",
+    counted_at_bus: "counted at the event bus, exactly",
+    no_state_writes_window_yet: "No state writes in this window yet.",
+    col_changes: "Changes|Chg.",
+    col_attributes: "Attributes|Attr.",
+    col_repeated: "Repeated|Rep.",
+    states_footer:
+      "State writes per minute, counted exactly at the event bus. Changes and attribute-only changes " +
+      "reach the recorder, the dashboard and every automation that watches the entity. Repeated " +
+      "writes do not. Updated {time}",
+    no_state_writes_window: "No state writes in this window.",
+    changed_attributes_heading: "Changed attributes, {value} KiB per minute",
+    writes_summary:
+      "{writes} writes per minute: {changes} changes, {attributes} changed only attributes, " +
+      "{repeated} repeated.",
+    most_changes: "Most changes",
+    // Logs
+    warnings: "Warnings",
+    warnings_sub: "a steady stream hides the messages that matter",
+    errors: "Errors",
+    errors_sub: "errors and critical messages",
+    debug: "Debug",
+    debug_sub: "only logged while debug logging is on. Info: {value} per min",
+    saved_files: "Saved files",
+    not_counted: "not counted",
+    saved_files_sub: "{value} KiB per min, every save replaces a whole file",
+    not_this_version: "not on this version of Home Assistant",
+    counted_where: "counted where they happen, exactly",
+    col_log: "Log",
+    col_warnings: "Warnings|Warn.",
+    col_errors: "Errors|Err.",
+    col_debug: "Debug",
+    no_log_lines: "No warnings, errors or debug lines in this window.",
+    col_saves: "Saves",
+    col_kib: "KiB",
+    no_files_saved: "No files saved in this window.",
+    files_not_counted: "Saved files are not counted on this version of Home Assistant.",
+    logs_footer:
+      "Per minute. Log records are counted by logger as they reach Home Assistant's log, files when " +
+      "they are saved through Home Assistant's storage helper. Registry updates are changes to entries " +
+      "of the entity and device registry. Updated {time}",
+    registry_updates: "Registry updates",
+    registry_updates_sub: "changes to entity and device entries, such as a name or a unit",
+    col_updates: "Updates|Upd.",
+    no_registry_updates: "No registry updates in this window.",
+    registry_changed_most: "What changed most",
+    registry_summary: "{updates} updates per minute, {saves} saves of the registry per minute.",
+    loggers_most: "Loggers with the most warnings and errors",
+    files_saved_most: "Files saved most",
+    nothing_window: "Nothing in this window.",
+    log_summary:
+      "{warnings} warnings, {errors} errors, {debug} debug and {info} info lines per min",
+    log_summary_oversized:
+      ". {count} of the warnings are the recorder's, about attributes it cannot store",
+    // Names
+    core_name: "Home Assistant core and unassigned work",
+    owner_library: "Library {name}",
+    owner_core: "Core: {name}",
+    owner_core_code: "Home Assistant core code",
+    owner_python: "Python standard library",
+    owner_shared: "Shared strings and bytes",
+    // Overview
+    still_measuring: "Still measuring",
+    nothing_unusual: "Nothing unusual in the last {minutes} minutes",
+    problems_found_one: "{count} problem found",
+    problems_found: "{count} problems found",
+    more_worth_a_look: ", {count} more worth a look",
+    worth_a_look_one: "{count} thing worth a look",
+    worth_a_look: "{count} things worth a look",
+    checked_loop: "time on the event loop",
+    checked_background: "background threads and jobs",
+    checked_states: "state writes",
+    checked_logs: "logs",
+    checked_files: "saved files",
+    checked_registry: "registry updates",
+    checked_memory: "memory snapshots",
+    list_separator: ", ",
+    list_last: "{items} and {last}",
+    checked: "Checked: {list}.",
+    details_for_developers: "Details for developers",
+    copy_report: "Copy report for the developer",
+    show_details: "Show details",
+    overview_footer:
+      "Findings use the same numbers as the other views. Two snapshots under Memory add a check for leaks.",
+    // Memory
+    no_snapshot:
+      "No snapshot yet. A snapshot walks the Python heap once and splits it into what each integration " +
+      "holds, its code and the parts of Home Assistant core. Take two some time apart to see what grows.",
+    of_resident: "{percent} % of resident",
+    compared_with: "compared with {time}",
+    first_snapshot: "first snapshot, take another one to compare",
+    resident_memory: "Resident memory",
+    integrations: "Integrations",
+    libraries: "Libraries",
+    ha_core: "Home Assistant core",
+    outside_python: "Outside Python objects",
+    outside_python_sub: "interpreter, native code, allocator",
+    snapshot: "Snapshot",
+    snapshot_sub: "{since} · walk {ms} ms",
+    memory_detail:
+      "Data {data} KiB · code {code} KiB · not reached from a root {unreached} KiB · " +
+      "dispatcher connections {dispatcher}",
+    col_owner: "Owner",
+    col_data_kib: "Data KiB",
+    col_listeners: "Listeners",
+    col_timers: "Timers",
+    col_tasks: "Tasks",
+    memory_footer:
+      "Every Python object is counted once, for the first owner that holds it. Integrations come first, " +
+      "through their config entries, hass.data and entities. Then code per module, then Home Assistant " +
+      'core. Sizes are shallow, so memory held by native code shows only in "Outside Python objects".',
+    // Integration details
+    no_data: "No data in this window.",
+    core_note:
+      "Home Assistant itself, plus work that no single integration can be blamed for, such as a library " +
+      "several integrations share or a protocol implemented in compiled code.",
+    via_library: "{value} ms/min of this ran in libraries that only this integration uses.",
+    via_context:
+      "{value} ms/min of this is core and shared library code that ran for one of this integration's " +
+      "config entries, such as parsing its HTTP responses.",
+    state_writes: "State writes",
+    changed_attributes_size: " Changed attributes: {value} KiB per minute.",
+    most_changes_inline: " Most changes:",
+    log: "Log",
+    saves_summary: "{saves} saves per minute, {kib} KiB per minute.",
+    stall: "Event loop stood still",
+    stall_text: "{ms} ms at a stretch, ended {time}. Running at that moment: {function}.",
+    callbacks: "Event loop callbacks",
+    callbacks_text:
+      "{wall} ms/min of wall time on the event loop, measured exactly, {count} callbacks per minute. " +
+      "Longest: {longest} ms at {time} in {function}.",
+    executor: "Executor jobs",
+    executor_text: "{cpu} ms/min CPU, {wall} ms/min of worker time, {jobs} jobs per minute.",
+    threads: "Threads",
+    hot_spots: "Hot spots",
+    line: "line {line} · {value}",
+    devices: "Devices",
+    entities: "Entities",
+    triggered_by: "Triggered by",
+    config_entries: "Config entries",
+    stack: "Stack {number} · {value} ms/min",
+    stacks: "Stacks, innermost first",
+    copy_as_text: "Copy as text",
+    copied: "Copied",
+    copy_failed: "Copy failed",
+  },
+  nl: {
+    menu: "Menu",
+    minutes: "{minutes} min",
+    view: "Weergave",
+    time_window: "Tijdvenster",
+    view_overview: "Overzicht",
+    view_cpu: "CPU",
+    view_states: "Statussen",
+    view_logs: "Logs",
+    view_memory: "Geheugen",
+    download_report: "Rapport downloaden",
+    take_snapshot: "Momentopname maken",
+    taking_snapshot: "Momentopname wordt gemaakt…",
+    loading: "Laden…",
+    none: "geen",
+    per_min: "{value} per min",
+    kib_per_min: "{value} KiB per min",
+    ms_per_min: "{value} ms/min",
+    mib: "{value} MiB",
+    window: "Venster",
+    col_integration: "Integratie",
+    // CPU
+    event_loop_cpu: "CPU event loop",
+    of_one_core: "{value} van één kern",
+    event_loop_busy: "Event loop bezig",
+    event_loop_busy_sub: "kloktijd, inclusief wachten op de GIL of op blokkerende aanroepen",
+    background_cpu: "CPU op de achtergrond",
+    background_cpu_sub: "executor {executor} · threads {threads}",
+    samples: "{count} metingen",
+    measuring_costs: "Kosten van het meten",
+    measuring_costs_sub: "steekproeven {sampling} · tijdmeting {timing} · eigen werk {own}",
+    sampler: "Sampler",
+    sampler_problems: "Problemen: {count}",
+    sampler_ok: "OK",
+    sampler_sub: "verloren {lost} · fouten {errors} · vertragingen {slowdowns}",
+    no_samples: "Nog geen metingen. De event loop heeft niets gedaan.",
+    few_samples: "weinig metingen",
+    few_samples_title: "Minder dan 20 metingen: het getal is een ruwe schatting",
+    col_loop: "Loop ms/min|Loop",
+    col_background: "Achtergrond|Achtergr.",
+    col_core: "van een kern|Kern",
+    col_samples: "Metingen",
+    cpu_footer:
+      "CPU-tijd op de event loop, gemeten na elke {interval} ms CPU-tijd van de loop. Callbacks, " +
+      "executor-taken en threads worden exact gemeten. Bijgewerkt {time}",
+    // States
+    changes: "Wijzigingen",
+    changes_sub: "de status is veranderd. Vastgelegd, naar het dashboard en naar elke listener gestuurd",
+    attributes_only: "Alleen attributen",
+    attributes_only_sub: "zelfde status, andere attributen. Kost evenveel als een wijziging",
+    repeated: "Herhaald",
+    repeated_sub: "niets veranderd. Goedkoop, alleen de laatst gemelde tijd schuift op",
+    changed_attributes: "Gewijzigde attributen",
+    changed_attributes_sub: "geserialiseerd voor de recorder en bij elke wijziging naar dashboards gestuurd",
+    busiest: "Drukste",
+    writes_per_min: "{value} statusupdates per min",
+    no_state_writes_yet: "nog geen statusupdates",
+    counted_at_bus: "exact geteld op de gebeurtenisbus",
+    no_state_writes_window_yet: "Nog geen statusupdates in dit venster.",
+    col_changes: "Wijzigingen|Wijz.",
+    col_attributes: "Attributen|Attr.",
+    col_repeated: "Herhaald|Herh.",
+    states_footer:
+      "Statusupdates per minuut, exact geteld op de gebeurtenisbus. Wijzigingen en wijzigingen van " +
+      "alleen attributen bereiken de recorder, het dashboard en elke automatisering die de entiteit " +
+      "volgt. Herhaalde statusupdates niet. Bijgewerkt {time}",
+    no_state_writes_window: "Geen statusupdates in dit venster.",
+    changed_attributes_heading: "Gewijzigde attributen, {value} KiB per minuut",
+    writes_summary:
+      "{writes} statusupdates per minuut: {changes} wijzigingen, {attributes} met alleen andere " +
+      "attributen, {repeated} herhaald.",
+    most_changes: "Meeste wijzigingen",
+    // Logs
+    warnings: "Waarschuwingen",
+    warnings_sub: "een gestage stroom verbergt de berichten die ertoe doen",
+    errors: "Fouten",
+    errors_sub: "fouten en kritieke berichten",
+    debug: "Debug",
+    debug_sub: "alleen gelogd als debuglogging aanstaat. Info: {value} per min",
+    saved_files: "Opgeslagen bestanden",
+    not_counted: "niet geteld",
+    saved_files_sub: "{value} KiB per min, elke keer opslaan vervangt een heel bestand",
+    not_this_version: "niet in deze versie van Home Assistant",
+    counted_where: "exact geteld waar ze ontstaan",
+    col_log: "Log",
+    col_warnings: "Waarschuwingen|Waarsch.",
+    col_errors: "Fouten",
+    col_debug: "Debug",
+    no_log_lines: "Geen waarschuwingen, fouten of debugregels in dit venster.",
+    col_saves: "Opgeslagen|Opsl.",
+    col_kib: "KiB",
+    no_files_saved: "Geen bestanden opgeslagen in dit venster.",
+    files_not_counted: "Opgeslagen bestanden worden in deze versie van Home Assistant niet geteld.",
+    logs_footer:
+      "Per minuut. Logregels worden per logger geteld zodra ze het log van Home Assistant bereiken, " +
+      "bestanden zodra ze via de opslaghulp van Home Assistant worden opgeslagen. Registerwijzigingen zijn " +
+      "wijzigingen in items van het entiteiten- en apparatenregister. Bijgewerkt {time}",
+    registry_updates: "Registerwijzigingen",
+    registry_updates_sub: "wijzigingen in entiteiten en apparaten, zoals een naam of eenheid",
+    col_updates: "Wijzigingen|Wijz.",
+    no_registry_updates: "Geen registerwijzigingen in dit venster.",
+    registry_changed_most: "Wat het vaakst veranderde",
+    registry_summary: "{updates} wijzigingen per minuut, het register {saves} keer per minuut opgeslagen.",
+    loggers_most: "Loggers met de meeste waarschuwingen en fouten",
+    files_saved_most: "Vaakst opgeslagen bestanden",
+    nothing_window: "Niets in dit venster.",
+    log_summary:
+      "{warnings} waarschuwingen, {errors} fouten, {debug} debugregels en {info} inforegels per min",
+    log_summary_oversized:
+      ". {count} van de waarschuwingen komen van de recorder, over attributen die hij niet kan opslaan",
+    // Names
+    core_name: "Home Assistant-kern en niet-toegewezen werk",
+    owner_library: "Bibliotheek {name}",
+    owner_core: "Kern: {name}",
+    owner_core_code: "Code van de Home Assistant-kern",
+    owner_python: "Python-standaardbibliotheek",
+    owner_shared: "Gedeelde strings en bytes",
+    // Overview
+    still_measuring: "Nog aan het meten",
+    nothing_unusual: "Niets ongewoons in de laatste {minutes} minuten",
+    problems_found_one: "{count} probleem gevonden",
+    problems_found: "{count} problemen gevonden",
+    more_worth_a_look: ", nog {count} om naar te kijken",
+    worth_a_look_one: "{count} punt om naar te kijken",
+    worth_a_look: "{count} punten om naar te kijken",
+    checked_loop: "tijd op de event loop",
+    checked_background: "threads en taken op de achtergrond",
+    checked_states: "statusupdates",
+    checked_logs: "logs",
+    checked_files: "opgeslagen bestanden",
+    checked_registry: "registerwijzigingen",
+    checked_memory: "momentopnamen van het geheugen",
+    list_separator: ", ",
+    list_last: "{items} en {last}",
+    checked: "Gecontroleerd: {list}.",
+    details_for_developers: "Details voor ontwikkelaars",
+    copy_report: "Rapport voor de ontwikkelaar kopiëren",
+    show_details: "Details tonen",
+    overview_footer:
+      "Bevindingen gebruiken dezelfde getallen als de andere weergaven. Twee momentopnamen onder " +
+      "Geheugen voegen een controle op lekken toe.",
+    // Memory
+    no_snapshot:
+      "Nog geen momentopname. Een momentopname loopt één keer door de Python-heap en verdeelt die over " +
+      "wat elke integratie vasthoudt, haar code en de onderdelen van de Home Assistant-kern. Maak er " +
+      "twee met wat tijd ertussen om te zien wat groeit.",
+    of_resident: "{percent} % van het residente geheugen",
+    compared_with: "vergeleken met {time}",
+    first_snapshot: "eerste momentopname, maak er nog een om te vergelijken",
+    resident_memory: "Resident geheugen",
+    integrations: "Integraties",
+    libraries: "Bibliotheken",
+    ha_core: "Home Assistant-kern",
+    outside_python: "Buiten Python-objecten",
+    outside_python_sub: "interpreter, native code, allocator",
+    snapshot: "Momentopname",
+    snapshot_sub: "{since} · doorlopen in {ms} ms",
+    memory_detail:
+      "Data {data} KiB · code {code} KiB · niet bereikbaar vanaf een root {unreached} KiB · " +
+      "dispatcher-verbindingen {dispatcher}",
+    col_owner: "Eigenaar",
+    col_data_kib: "Data KiB",
+    col_listeners: "Listeners",
+    col_timers: "Timers",
+    col_tasks: "Taken",
+    memory_footer:
+      "Elk Python-object wordt één keer geteld, bij de eerste eigenaar die het vasthoudt. Eerst de " +
+      "integraties, via hun configuratie-items, hass.data en entiteiten. Dan code per module, dan de " +
+      "Home Assistant-kern. Groottes zijn ondiep, dus geheugen van native code zie je alleen bij " +
+      '"Buiten Python-objecten".',
+    // Integration details
+    no_data: "Geen gegevens in dit venster.",
+    core_note:
+      "Home Assistant zelf, plus werk dat niet aan één integratie toe te schrijven is, zoals een " +
+      "bibliotheek die meerdere integraties delen of een protocol dat in gecompileerde code is gebouwd.",
+    via_library: "{value} ms/min hiervan liep in bibliotheken die alleen deze integratie gebruikt.",
+    via_context:
+      "{value} ms/min hiervan is code van de kern en van gedeelde bibliotheken die liep voor een van de " +
+      "configuratie-items van deze integratie, zoals het verwerken van haar HTTP-antwoorden.",
+    state_writes: "Statusupdates",
+    changed_attributes_size: " Gewijzigde attributen: {value} KiB per minuut.",
+    most_changes_inline: " Meeste wijzigingen:",
+    log: "Log",
+    saves_summary: "{saves} keer opgeslagen per minuut, {kib} KiB per minuut.",
+    stall: "Event loop stond stil",
+    stall_text: "{ms} ms aan één stuk, geëindigd om {time}. Op dat moment actief: {function}.",
+    callbacks: "Callbacks op de event loop",
+    callbacks_text:
+      "{wall} ms/min kloktijd op de event loop, exact gemeten, {count} callbacks per minuut. " +
+      "Langste: {longest} ms om {time} in {function}.",
+    executor: "Executor-taken",
+    executor_text: "{cpu} ms/min CPU, {wall} ms/min werktijd van workers, {jobs} taken per minuut.",
+    threads: "Threads",
+    hot_spots: "Hotspots",
+    line: "regel {line} · {value}",
+    devices: "Apparaten",
+    entities: "Entiteiten",
+    triggered_by: "Getriggerd door",
+    config_entries: "Configuratie-items",
+    stack: "Stack {number} · {value} ms/min",
+    stacks: "Stacks, binnenste eerst",
+    copy_as_text: "Kopiëren als tekst",
+    copied: "Gekopieerd",
+    copy_failed: "Kopiëren mislukt",
+  },
+};
+
+// Set from hass: the key into STRINGS, and the locale numbers and times use.
+let LANG = "en";
+let LOCALE;
+
+// "nl-BE" and "nl" both read Dutch; a language without texts reads English.
+const pickLanguage = (language) => {
+  const base = String(language || "en").toLowerCase().split(/[-_]/)[0];
+  return Object.prototype.hasOwnProperty.call(STRINGS, base) ? base : "en";
+};
+
+// A language tag the browser cannot format falls back to its own default.
+const formatLocale = (language) => {
+  try {
+    return language ? Intl.getCanonicalLocales(language)[0] : undefined;
+  } catch (_err) {
+    return undefined;
+  }
+};
+
+const t = (key, vars = {}, lang = LANG) => {
+  const text = STRINGS[lang]?.[key] ?? STRINGS.en[key] ?? key;
+  return text.replace(/\{(\w+)\}/g, (match, name) => (name in vars ? String(vars[name]) : match));
+};
+
+// "a, b and c" in the panel language
+const joinList = (items) =>
+  items.length > 1
+    ? t("list_last", { items: items.slice(0, -1).join(t("list_separator")), last: items.at(-1) })
+    : items.join("");
 
 const escapeHtml = (value) =>
   String(value).replace(
@@ -46,26 +485,54 @@ const plainText = (text) => String(text).replace(/\[([^\]]+)\]\(([^)]+)\)/g, "$1
 // Findings answer one question and get one window: long enough to hold, short enough to be today's.
 const FINDINGS_MINUTES = 15;
 const FOCUSABLE = "a, button, summary, [tabindex]";
-const localTime = (epoch) => (epoch ? new Date(epoch * 1000).toLocaleTimeString() : "");
+const localTime = (epoch) => (epoch ? new Date(epoch * 1000).toLocaleTimeString(LOCALE) : "");
 const isoTime = (epoch) => (epoch ? new Date(epoch * 1000).toISOString() : "");
 
-const ms = (value) =>
-  value >= 10 ? Math.round(value).toLocaleString() : value.toFixed(1);
+// Decimals keep the rounding of toFixed and only take the separator of the
+// locale, so "2.5" reads "2,5" in Dutch and stays "2.5" in English.
+const separators = new Map();
+const decimalSeparator = (locale) => {
+  if (!separators.has(locale)) {
+    const part = new Intl.NumberFormat(locale).formatToParts(1.5).find((p) => p.type === "decimal");
+    separators.set(locale, part ? part.value : ".");
+  }
+  return separators.get(locale);
+};
+const localDecimal = (text, locale) => {
+  const separator = decimalSeparator(locale);
+  return separator === "." ? text : text.replace(".", separator);
+};
+const fixed = (value, digits, locale = LOCALE) => localDecimal(value.toFixed(digits), locale);
+// A number as the backend sent it, with the decimal separator of the locale
+const plain = (value, locale = LOCALE) =>
+  typeof value === "number" ? localDecimal(String(value), locale) : value;
+
+const ms = (value, locale = LOCALE) =>
+  value >= 10 ? Math.round(value).toLocaleString(locale) : fixed(value, 1, locale);
 
 // Less than one in ten minutes still shows as more than nothing
-const amount = (value) => (!value ? "0" : value > 0 && value < 0.1 ? "<0.1" : ms(value));
+const amount = (value, locale = LOCALE) =>
+  !value ? "0" : value > 0 && value < 0.1 ? `<${fixed(0.1, 1, locale)}` : ms(value, locale);
 
 // One sentence for an integration's log records, the same in every view
-const logSummary = (lg) =>
-  `${amount(lg.warnings_per_min)} warnings, ${amount(lg.errors_per_min)} errors, ` +
-  `${amount(lg.debug_per_min)} debug and ${amount(lg.info_per_min)} info lines per min` +
-  (lg.oversized_per_min
-    ? `. ${amount(lg.oversized_per_min)} of the warnings are the recorder's, about attributes it cannot store`
-    : "");
+const logSummary = (lg, lang = LANG, locale = LOCALE) =>
+  t(
+    "log_summary",
+    {
+      warnings: amount(lg.warnings_per_min, locale),
+      errors: amount(lg.errors_per_min, locale),
+      debug: amount(lg.debug_per_min, locale),
+      info: amount(lg.info_per_min, locale),
+    },
+    lang
+  ) + (lg.oversized_per_min ? t("log_summary_oversized", { count: amount(lg.oversized_per_min, locale) }, lang) : "");
 
-const registrySummary = (registry) =>
-  `${amount(registry.updates_per_min)} updates per minute, ` +
-  `${amount(registry.saves_per_min)} saves of the registry per minute.`;
+const registrySummary = (registry, lang = LANG, locale = LOCALE) =>
+  t(
+    "registry_summary",
+    { updates: amount(registry.updates_per_min, locale), saves: amount(registry.saves_per_min, locale) },
+    lang
+  );
 
 // A rate that may be missing: an empty cell is clearer than a zero
 const rate = (value) => (value ? amount(value) : "");
@@ -91,9 +558,9 @@ const FINDING_VIEWS = {
 };
 
 // ms of CPU per minute as percent of one core
-const corePercent = (value) => {
+const corePercent = (value, locale = LOCALE) => {
   const percent = value / 600;
-  return percent >= 1 ? `${percent.toFixed(1)} %` : `${percent.toFixed(2)} %`;
+  return `${fixed(percent, percent >= 1 ? 1 : 2, locale)} %`;
 };
 
 const STYLE = `
@@ -454,6 +921,16 @@ class IntegrationInsightsPanel extends HTMLElement {
   set hass(hass) {
     const first = !this._hass;
     this._hass = hass;
+    const language = hass.locale?.language || hass.language;
+    if (language !== this._language) {
+      this._language = language;
+      LANG = pickLanguage(language);
+      LOCALE = formatLocale(language);
+      if (!first) {
+        this._render();
+        if (this._view === "overview" && this._data) this._loadFindings();
+      }
+    }
     if (first && this.isConnected) this._subscribe();
   }
 
@@ -722,10 +1199,11 @@ class IntegrationInsightsPanel extends HTMLElement {
   async _copy(domain, button) {
     const detail = this._details.get(domain);
     if (!detail || !detail.item) return;
-    await this._toClipboard(this._describe(detail), button, "Copy as text");
+    await this._toClipboard(this._describe(detail), button, t("copy_as_text"));
   }
 
-  // What a developer needs to look into a finding, ready for an issue.
+  // What a developer needs to look into a finding, ready for an issue. The
+  // frame stays in English; title and text are those shown in the panel.
   async _copyFinding(index, button) {
     const finding = this._findings?.findings[index];
     if (!finding) return;
@@ -741,7 +1219,7 @@ class IntegrationInsightsPanel extends HTMLElement {
     if (finding.evidence.length) {
       lines.push("", "Details:", ...finding.evidence.map((line) => `- ${line}`));
     }
-    await this._toClipboard(lines.join("\n"), button, "Copy report for the developer");
+    await this._toClipboard(lines.join("\n"), button, t("copy_report"));
   }
 
   async _toClipboard(text, button, label) {
@@ -760,20 +1238,21 @@ class IntegrationInsightsPanel extends HTMLElement {
       done = document.execCommand("copy");
       area.remove();
     }
-    button.textContent = done ? "Copied" : "Copy failed";
+    button.textContent = done ? t("copied") : t("copy_failed");
     setTimeout(() => {
       button.textContent = label;
     }, 1500);
   }
 
-  // A plain text summary for a bug report or an LLM.
+  // A plain text summary for a bug report or an LLM. It stays in English,
+  // like the issue it goes into.
   _describe(detail) {
     const item = detail.item;
     const report = this._data.report;
     const lines = [
       `Integration Insights: ${item.domain}`,
       `Event loop CPU: ${item.loop_cpu_ms_per_min} ms per minute ` +
-        `(${corePercent(item.loop_cpu_ms_per_min)} of one core), ` +
+        `(${corePercent(item.loop_cpu_ms_per_min, "en")} of one core), ` +
         `${item.samples} samples over ${report.window_minutes} min` +
         (item.low_confidence ? " (few samples)" : ""),
     ];
@@ -795,7 +1274,7 @@ class IntegrationInsightsPanel extends HTMLElement {
     if (item.logs) {
       const lg = item.logs;
       lines.push(
-        `Log records: ${logSummary(lg)}`
+        `Log records: ${logSummary(lg, "en", "en")}`
       );
       for (const [name, value] of Object.entries(lg.loggers)) {
         lines.push(`- ${name}: ${value} per min`);
@@ -809,7 +1288,7 @@ class IntegrationInsightsPanel extends HTMLElement {
       }
     }
     if (item.registry) {
-      lines.push(`Registry updates: ${registrySummary(item.registry)}`);
+      lines.push(`Registry updates: ${registrySummary(item.registry, "en", "en")}`);
       for (const [name, value] of Object.entries(item.registry.fields)) {
         lines.push(`- ${name}: ${value} per min`);
       }
@@ -911,35 +1390,35 @@ class IntegrationInsightsPanel extends HTMLElement {
 
   _renderHeader() {
     const menu = this._narrow
-      ? `<button class="icon-button" data-action="menu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="${MENU_ICON}"></path></svg></button>`
+      ? `<button class="icon-button" data-action="menu" aria-label="${t("menu")}"><svg viewBox="0 0 24 24"><path d="${MENU_ICON}"></path></svg></button>`
       : "";
     const windows = WINDOWS.map(
       (minutes) =>
-        `<button data-action="window" data-value="${minutes}" aria-pressed="${minutes === this._minutes}">${minutes} min</button>`
+        `<button data-action="window" data-value="${minutes}" aria-pressed="${minutes === this._minutes}">${t("minutes", { minutes })}</button>`
     ).join("");
     const views = [
-      ["overview", "Overview"],
-      ["cpu", "CPU"],
-      ["states", "States"],
-      ["logs", "Logs"],
-      ["memory", "Memory"],
+      "overview",
+      "cpu",
+      "states",
+      "logs",
+      "memory",
     ]
       .map(
-        ([view, label]) =>
-          `<button data-action="view" data-value="${view}" aria-pressed="${view === this._view}">${label}</button>`
+        (view) =>
+          `<button data-action="view" data-value="${view}" aria-pressed="${view === this._view}">${t(`view_${view}`)}</button>`
       )
       .join("");
     const tools =
       this._view === "states" || this._view === "logs"
-        ? `<div class="segmented" role="group" aria-label="Time window">${windows}</div>`
+        ? `<div class="segmented" role="group" aria-label="${t("time_window")}">${windows}</div>`
         : this._view === "overview"
         ? ""
         : this._view === "cpu"
-        ? `<div class="segmented" role="group" aria-label="Time window">${windows}</div>
-      <button class="header-button" data-action="download" ${this._data ? "" : "disabled"}>Download report</button>`
-        : `<button class="header-button" data-action="snapshot" ${this._snapshotting ? "disabled" : ""}>${this._snapshotting ? "Taking snapshot…" : "Take snapshot"}</button>`;
+        ? `<div class="segmented" role="group" aria-label="${t("time_window")}">${windows}</div>
+      <button class="header-button" data-action="download" ${this._data ? "" : "disabled"}>${t("download_report")}</button>`
+        : `<button class="header-button" data-action="snapshot" ${this._snapshotting ? "disabled" : ""}>${this._snapshotting ? t("taking_snapshot") : t("take_snapshot")}</button>`;
     return `<header>${menu}<h1>Integration Insights</h1>
-      <div class="segmented" role="group" aria-label="View">${views}</div>
+      <div class="segmented" role="group" aria-label="${t("view")}">${views}</div>
       ${tools}
     </header>`;
   }
@@ -952,7 +1431,7 @@ class IntegrationInsightsPanel extends HTMLElement {
     if (!this._data) {
       return this._error
         ? `<div class="message error">${escapeHtml(this._error)}</div>`
-        : `<div class="message">Loading…</div>`;
+        : `<div class="message">${t("loading")}</div>`;
     }
     const { report } = this._data;
     const sampler = report.sampler;
@@ -968,28 +1447,32 @@ class IntegrationInsightsPanel extends HTMLElement {
     const background = report.executor_cpu_ms_per_min + report.thread_cpu_ms_per_min;
 
     const tiles = `<div class="summary">
-      <div class="tile"><div class="label">Event loop CPU</div>
-        <div class="value">${ms(report.loop_cpu_ms_per_min)} ms/min</div>
-        <div class="sub">${corePercent(report.loop_cpu_ms_per_min)} of one core</div></div>
-      <div class="tile"><div class="label">Event loop busy</div>
-        <div class="value">${ms(report.loop_busy_ms_per_min)} ms/min</div>
-        <div class="sub">wall time, includes waits for the GIL or blocking calls</div></div>
-      <div class="tile"><div class="label">Background CPU</div>
-        <div class="value">${ms(background)} ms/min</div>
-        <div class="sub">executor ${ms(report.executor_cpu_ms_per_min)} · threads ${ms(report.thread_cpu_ms_per_min)}</div></div>
-      <div class="tile"><div class="label">Window</div>
-        <div class="value">${report.window_minutes} min</div>
-        <div class="sub">${report.samples.toLocaleString()} samples</div></div>
-      <div class="tile"><div class="label">Measuring costs</div>
-        <div class="value">${ms(samplerCost + timingCost + ownWork)} ms/min</div>
-        <div class="sub">sampling ${ms(samplerCost)} · timing ${ms(timingCost)} · own work ${ms(ownWork)}</div></div>
-      <div class="tile${problems ? " warn" : ""}"><div class="label">Sampler</div>
-        <div class="value">${problems ? `${problems.toLocaleString()} problems` : "OK"}</div>
-        <div class="sub">lost ${sampler.samples_lost.toLocaleString()} · errors ${(sampler.handler_errors + (sampler.timing_errors || 0)).toLocaleString()} · slowdowns ${sampler.backoffs.toLocaleString()}</div></div>
+      <div class="tile"><div class="label">${t("event_loop_cpu")}</div>
+        <div class="value">${t("ms_per_min", { value: ms(report.loop_cpu_ms_per_min) })}</div>
+        <div class="sub">${t("of_one_core", { value: corePercent(report.loop_cpu_ms_per_min) })}</div></div>
+      <div class="tile"><div class="label">${t("event_loop_busy")}</div>
+        <div class="value">${t("ms_per_min", { value: ms(report.loop_busy_ms_per_min) })}</div>
+        <div class="sub">${t("event_loop_busy_sub")}</div></div>
+      <div class="tile"><div class="label">${t("background_cpu")}</div>
+        <div class="value">${t("ms_per_min", { value: ms(background) })}</div>
+        <div class="sub">${t("background_cpu_sub", { executor: ms(report.executor_cpu_ms_per_min), threads: ms(report.thread_cpu_ms_per_min) })}</div></div>
+      <div class="tile"><div class="label">${t("window")}</div>
+        <div class="value">${t("minutes", { minutes: report.window_minutes })}</div>
+        <div class="sub">${t("samples", { count: report.samples.toLocaleString(LOCALE) })}</div></div>
+      <div class="tile"><div class="label">${t("measuring_costs")}</div>
+        <div class="value">${t("ms_per_min", { value: ms(samplerCost + timingCost + ownWork) })}</div>
+        <div class="sub">${t("measuring_costs_sub", { sampling: ms(samplerCost), timing: ms(timingCost), own: ms(ownWork) })}</div></div>
+      <div class="tile${problems ? " warn" : ""}"><div class="label">${t("sampler")}</div>
+        <div class="value">${problems ? t("sampler_problems", { count: problems.toLocaleString(LOCALE) }) : t("sampler_ok")}</div>
+        <div class="sub">${t("sampler_sub", {
+          lost: sampler.samples_lost.toLocaleString(LOCALE),
+          errors: (sampler.handler_errors + (sampler.timing_errors || 0)).toLocaleString(LOCALE),
+          slowdowns: sampler.backoffs.toLocaleString(LOCALE),
+        })}</div></div>
     </div>`;
 
     if (!integrations.length) {
-      return `${tiles}<div class="card"><div class="message">No samples yet. The loop has been idle.</div></div>`;
+      return `${tiles}<div class="card"><div class="message">${t("no_samples")}</div></div>`;
     }
 
     const key = this._sort;
@@ -1003,9 +1486,9 @@ class IntegrationInsightsPanel extends HTMLElement {
         const name = this._displayName(item.domain);
         const width = top ? Math.max((item.cpu_ms_per_min / top) * 100, 1) : 0;
         const badge = item.low_confidence
-          ? `<span class="badge" title="Fewer than 20 samples: the number is rough">few samples</span>`
+          ? `<span class="badge" title="${t("few_samples_title")}">${t("few_samples")}</span>`
           : "";
-        const rough = item.low_confidence ? `<span class="rough" title="Fewer than 20 samples: the number is rough">~</span>` : "";
+        const rough = item.low_confidence ? `<span class="rough" title="${t("few_samples_title")}">~</span>` : "";
         return `<div class="row cpu" data-action="toggle" data-value="${escapeHtml(item.domain)}" role="button" tabindex="0" aria-expanded="${expanded}">
             <div class="name">
               <div class="title"><svg class="chev" viewBox="0 0 24 24"><path fill="currentColor" d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"></path></svg>
@@ -1021,19 +1504,19 @@ class IntegrationInsightsPanel extends HTMLElement {
       })
       .join("");
 
-    const updated = this._updated ? this._updated.toLocaleTimeString() : "";
+    const updated = this._updated ? this._updated.toLocaleTimeString(LOCALE) : "";
     return `${tiles}<div class="card">
-        <div class="card-head cpu"><div>Integration</div>${this._sortHeader("loop_cpu_ms_per_min", "Loop ms/min|Loop")}${this._sortHeader("background_cpu_ms_per_min", "Background|Bg.", "col-bg")}${this._sortHeader("cpu_ms_per_min", "of a core|Core")}${this._sortHeader("samples", "Samples", "col-samples")}</div>
+        <div class="card-head cpu"><div>${t("col_integration")}</div>${this._sortHeader("loop_cpu_ms_per_min", t("col_loop"))}${this._sortHeader("background_cpu_ms_per_min", t("col_background"), "col-bg")}${this._sortHeader("cpu_ms_per_min", t("col_core"))}${this._sortHeader("samples", t("col_samples"), "col-samples")}</div>
         ${rows}
       </div>
-      <div class="footer">CPU time on the event loop, sampled every ${sampler.interval_ms} ms of loop CPU. Callbacks, executor jobs and threads are measured exactly. Updated ${updated}${this._error ? ` · <span class="error">${escapeHtml(this._error)}</span>` : ""}</div>`;
+      <div class="footer">${t("cpu_footer", { interval: sampler.interval_ms, time: updated })}${this._error ? ` · <span class="error">${escapeHtml(this._error)}</span>` : ""}</div>`;
   }
 
   _renderStates() {
     if (!this._data) {
       return this._error
         ? `<div class="message error">${escapeHtml(this._error)}</div>`
-        : `<div class="message">Loading…</div>`;
+        : `<div class="message">${t("loading")}</div>`;
     }
     const { report } = this._data;
     const key = this._statesSort;
@@ -1048,27 +1531,27 @@ class IntegrationInsightsPanel extends HTMLElement {
     const attributeKib = sum("attribute_kib_per_min");
     const busiest = [...integrations].sort((a, b) => b.state_writes_per_min - a.state_writes_per_min)[0];
     const tiles = `<div class="summary">
-      <div class="tile"><div class="label">Changes</div>
-        <div class="value">${ms(changes)} per min</div>
-        <div class="sub">the state changed. Recorded, sent to the dashboard and every listener</div></div>
-      <div class="tile"><div class="label">Attributes only</div>
-        <div class="value">${ms(attributesOnly)} per min</div>
-        <div class="sub">same state, other attributes. Costs as much as a change</div></div>
-      <div class="tile"><div class="label">Repeated</div>
-        <div class="value">${ms(repeated)} per min</div>
-        <div class="sub">nothing changed. Cheap, only the last reported time moves</div></div>
-      <div class="tile"><div class="label">Changed attributes</div>
-        <div class="value">${ms(attributeKib)} KiB per min</div>
-        <div class="sub">serialized for the recorder and sent to dashboards on each change</div></div>
-      <div class="tile"><div class="label">Busiest</div>
-        <div class="value">${busiest ? escapeHtml(this._displayName(busiest.domain)) : "none"}</div>
-        <div class="sub">${busiest ? `${ms(busiest.state_writes_per_min)} writes per min` : "no state writes yet"}</div></div>
-      <div class="tile"><div class="label">Window</div>
-        <div class="value">${report.window_minutes} min</div>
-        <div class="sub">counted at the event bus, exactly</div></div>
+      <div class="tile"><div class="label">${t("changes")}</div>
+        <div class="value">${t("per_min", { value: ms(changes) })}</div>
+        <div class="sub">${t("changes_sub")}</div></div>
+      <div class="tile"><div class="label">${t("attributes_only")}</div>
+        <div class="value">${t("per_min", { value: ms(attributesOnly) })}</div>
+        <div class="sub">${t("attributes_only_sub")}</div></div>
+      <div class="tile"><div class="label">${t("repeated")}</div>
+        <div class="value">${t("per_min", { value: ms(repeated) })}</div>
+        <div class="sub">${t("repeated_sub")}</div></div>
+      <div class="tile"><div class="label">${t("changed_attributes")}</div>
+        <div class="value">${t("kib_per_min", { value: ms(attributeKib) })}</div>
+        <div class="sub">${t("changed_attributes_sub")}</div></div>
+      <div class="tile"><div class="label">${t("busiest")}</div>
+        <div class="value">${busiest ? escapeHtml(this._displayName(busiest.domain)) : t("none")}</div>
+        <div class="sub">${busiest ? t("writes_per_min", { value: ms(busiest.state_writes_per_min) }) : t("no_state_writes_yet")}</div></div>
+      <div class="tile"><div class="label">${t("window")}</div>
+        <div class="value">${t("minutes", { minutes: report.window_minutes })}</div>
+        <div class="sub">${t("counted_at_bus")}</div></div>
     </div>`;
     if (!integrations.length) {
-      return `${tiles}<div class="card"><div class="message">No state writes in this window yet.</div></div>`;
+      return `${tiles}<div class="card"><div class="message">${t("no_state_writes_window_yet")}</div></div>`;
     }
     const top = Math.max(...integrations.map((item) => item[key] || 0)) || 1;
     const rows = integrations
@@ -1089,20 +1572,20 @@ class IntegrationInsightsPanel extends HTMLElement {
           </div>${expanded ? this._renderStateDetail(item) : ""}`;
       })
       .join("");
-    const updated = this._updated ? this._updated.toLocaleTimeString() : "";
+    const updated = this._updated ? this._updated.toLocaleTimeString(LOCALE) : "";
     return `${tiles}<div class="card">
-        <div class="card-head states"><div>Integration</div>${this._statesHeader("state_changes_per_min", "Changes|Chg.")}${this._statesHeader("state_attributes_only_per_min", "Attributes|Attr.")}${this._statesHeader("state_repeated_per_min", "Repeated|Rep.")}</div>
+        <div class="card-head states"><div>${t("col_integration")}</div>${this._statesHeader("state_changes_per_min", t("col_changes"))}${this._statesHeader("state_attributes_only_per_min", t("col_attributes"))}${this._statesHeader("state_repeated_per_min", t("col_repeated"))}</div>
         ${rows}
       </div>
-      <div class="footer">State writes per minute, counted exactly at the event bus. Changes and attribute-only changes reach the recorder, the dashboard and every automation that watches the entity. Repeated writes do not. Updated ${updated}</div>`;
+      <div class="footer">${t("states_footer", { time: updated })}</div>`;
   }
 
   _renderStateDetail(brief) {
     const detail = this._details.get(brief.domain);
-    if (!detail) return `<div class="detail"><p class="note">Loading…</p></div>`;
+    if (!detail) return `<div class="detail"><p class="note">${t("loading")}</p></div>`;
     const item = detail.item;
     const sw = item && item.state_writes;
-    if (!sw) return `<div class="detail"><p class="note">No state writes in this window.</p></div>`;
+    if (!sw) return `<div class="detail"><p class="note">${t("no_state_writes_window")}</p></div>`;
     const names = detail.entity_names || {};
     const chips = Object.entries(sw.entities || {})
       .map(
@@ -1117,16 +1600,25 @@ class IntegrationInsightsPanel extends HTMLElement {
       )
       .join("");
     const attributes = sw.attribute_kib_per_min
-      ? `<h3>Changed attributes, ${sw.attribute_kib_per_min} KiB per minute</h3><div class="pairs">${sizes}</div>`
+      ? `<h3>${t("changed_attributes_heading", { value: plain(sw.attribute_kib_per_min) })}</h3><div class="pairs">${sizes}</div>`
       : "";
-    return `<div class="detail"><p class="note">${amount(sw.per_min)} writes per minute: ${amount(sw.changes_per_min)} changes, ${amount(sw.attributes_only_per_min)} changed only attributes, ${amount(sw.repeated_per_min)} repeated.</p><h3>Most changes</h3><div class="pairs">${chips}</div>${attributes}</div>`;
+    return `<div class="detail"><p class="note">${this._writesSummary(sw)}</p><h3>${t("most_changes")}</h3><div class="pairs">${chips}</div>${attributes}</div>`;
+  }
+
+  _writesSummary(sw) {
+    return t("writes_summary", {
+      writes: amount(sw.per_min),
+      changes: amount(sw.changes_per_min),
+      attributes: amount(sw.attributes_only_per_min),
+      repeated: amount(sw.repeated_per_min),
+    });
   }
 
   _renderLogs() {
     if (!this._data) {
       return this._error
         ? `<div class="message error">${escapeHtml(this._error)}</div>`
-        : `<div class="message">Loading…</div>`;
+        : `<div class="message">${t("loading")}</div>`;
     }
     const { report } = this._data;
     const all = report.integrations;
@@ -1142,24 +1634,24 @@ class IntegrationInsightsPanel extends HTMLElement {
         (a, b) => (ascending ? 1 : -1) * ((a[key] || 0) - (b[key] || 0)) || a.domain.localeCompare(b.domain)
       );
     const tiles = `<div class="summary">
-      <div class="tile"><div class="label">Warnings</div>
-        <div class="value">${amount(sum(all, "log_warnings_per_min"))} per min</div>
-        <div class="sub">a steady stream hides the messages that matter</div></div>
-      <div class="tile"><div class="label">Errors</div>
-        <div class="value">${amount(sum(all, "log_errors_per_min"))} per min</div>
-        <div class="sub">errors and critical messages</div></div>
-      <div class="tile"><div class="label">Debug</div>
-        <div class="value">${amount(sum(all, "log_debug_per_min"))} per min</div>
-        <div class="sub">only logged while debug logging is on. Info: ${amount(sum(all, "log_info_per_min"))} per min</div></div>
-      <div class="tile"><div class="label">Saved files</div>
-        <div class="value">${storesCounted ? `${amount(sum(saving, "store_writes_per_min"))} per min` : "not counted"}</div>
-        <div class="sub">${storesCounted ? `${amount(sum(saving, "store_kib_per_min"))} KiB per min, every save replaces a whole file` : "not on this version of Home Assistant"}</div></div>
-      <div class="tile"><div class="label">Registry updates</div>
-        <div class="value">${amount(sum(registering, "registry_updates_per_min"))} per min</div>
-        <div class="sub">changes to entity and device entries, such as a name or a unit</div></div>
-      <div class="tile"><div class="label">Window</div>
-        <div class="value">${report.window_minutes} min</div>
-        <div class="sub">counted where they happen, exactly</div></div>
+      <div class="tile"><div class="label">${t("warnings")}</div>
+        <div class="value">${t("per_min", { value: amount(sum(all, "log_warnings_per_min")) })}</div>
+        <div class="sub">${t("warnings_sub")}</div></div>
+      <div class="tile"><div class="label">${t("errors")}</div>
+        <div class="value">${t("per_min", { value: amount(sum(all, "log_errors_per_min")) })}</div>
+        <div class="sub">${t("errors_sub")}</div></div>
+      <div class="tile"><div class="label">${t("debug")}</div>
+        <div class="value">${t("per_min", { value: amount(sum(all, "log_debug_per_min")) })}</div>
+        <div class="sub">${t("debug_sub", { value: amount(sum(all, "log_info_per_min")) })}</div></div>
+      <div class="tile"><div class="label">${t("saved_files")}</div>
+        <div class="value">${storesCounted ? t("per_min", { value: amount(sum(saving, "store_writes_per_min")) }) : t("not_counted")}</div>
+        <div class="sub">${storesCounted ? t("saved_files_sub", { value: amount(sum(saving, "store_kib_per_min")) }) : t("not_this_version")}</div></div>
+      <div class="tile"><div class="label">${t("registry_updates")}</div>
+        <div class="value">${t("per_min", { value: amount(sum(registering, "registry_updates_per_min")) })}</div>
+        <div class="sub">${t("registry_updates_sub")}</div></div>
+      <div class="tile"><div class="label">${t("window")}</div>
+        <div class="value">${t("minutes", { minutes: report.window_minutes })}</div>
+        <div class="sub">${t("counted_where")}</div></div>
     </div>`;
     const row = (table, item, cells) => {
       const key = `${table}:${item.domain}`;
@@ -1199,38 +1691,36 @@ class IntegrationInsightsPanel extends HTMLElement {
       .join("");
     const logs = logged.length
       ? `<div class="card">
-        <div class="card-head states"><div>Log</div>${header("sort-logs", this._logsSort, this._logsAscending, [
-          ["log_warnings_per_min", "Warnings|Warn."],
-          ["log_errors_per_min", "Errors|Err."],
-          ["log_debug_per_min", "Debug"],
+        <div class="card-head states"><div>${t("col_log")}</div>${header("sort-logs", this._logsSort, this._logsAscending, [
+          ["log_warnings_per_min", t("col_warnings")],
+          ["log_errors_per_min", t("col_errors")],
+          ["log_debug_per_min", t("col_debug")],
         ])}</div>${logRows}</div>`
-      : `<div class="card"><div class="message">No warnings, errors or debug lines in this window.</div></div>`;
+      : `<div class="card"><div class="message">${t("no_log_lines")}</div></div>`;
     const files = saving.length
       ? `<div class="card">
-        <div class="card-head files"><div>Saved files</div>${header("sort-files", this._filesSort, this._filesAscending, [
-          ["store_writes_per_min", "Saves"],
-          ["store_kib_per_min", "KiB"],
+        <div class="card-head files"><div>${t("saved_files")}</div>${header("sort-files", this._filesSort, this._filesAscending, [
+          ["store_writes_per_min", t("col_saves")],
+          ["store_kib_per_min", t("col_kib")],
         ])}</div>${fileRows}</div>`
       : `<div class="card"><div class="message">${
-          storesCounted
-            ? "No files saved in this window."
-            : "Saved files are not counted on this version of Home Assistant."
+          storesCounted ? t("no_files_saved") : t("files_not_counted")
         }</div></div>`;
     const registry = registering.length
       ? `<div class="card">
-        <div class="card-head files"><div>Registry updates</div>${header("sort-registry", this._registrySort, this._registryAscending, [
-          ["registry_updates_per_min", "Updates|Upd."],
-          ["registry_saves_per_min", "Saves"],
+        <div class="card-head files"><div>${t("registry_updates")}</div>${header("sort-registry", this._registrySort, this._registryAscending, [
+          ["registry_updates_per_min", t("col_updates")],
+          ["registry_saves_per_min", t("col_saves")],
         ])}</div>${registryRows}</div>`
-      : `<div class="card"><div class="message">No registry updates in this window.</div></div>`;
-    const updated = this._updated ? this._updated.toLocaleTimeString() : "";
+      : `<div class="card"><div class="message">${t("no_registry_updates")}</div></div>`;
+    const updated = this._updated ? this._updated.toLocaleTimeString(LOCALE) : "";
     return `${tiles}${logs}${files}${registry}
-      <div class="footer">Per minute. Log records are counted by logger as they reach Home Assistant's log, files when they are saved through Home Assistant's storage helper. Registry updates are changes to entries of the entity and device registry. Updated ${updated}</div>`;
+      <div class="footer">${t("logs_footer", { time: updated })}</div>`;
   }
 
   _renderOutputDetail(table, brief) {
     const detail = this._details.get(brief.domain);
-    if (!detail) return `<div class="detail"><p class="note">Loading…</p></div>`;
+    if (!detail) return `<div class="detail"><p class="note">${t("loading")}</p></div>`;
     const item = detail.item || {};
     const chips = (entries, unit) =>
       Object.entries(entries || {})
@@ -1240,16 +1730,16 @@ class IntegrationInsightsPanel extends HTMLElement {
     if (table === "logs" && item.logs) {
       const lg = item.logs;
       parts.push(`<p class="note">${logSummary(lg)}.</p>`);
-      parts.push(`<h3>Loggers with the most warnings and errors</h3><div class="pairs">${chips(item.logs.loggers, "/min") || "none"}</div>`);
+      parts.push(`<h3>${t("loggers_most")}</h3><div class="pairs">${chips(item.logs.loggers, "/min") || t("none")}</div>`);
     }
     if (table === "files" && item.storage) {
-      parts.push(`<h3>Files saved most</h3><div class="pairs">${chips(item.storage.files, "/min")}</div>`);
+      parts.push(`<h3>${t("files_saved_most")}</h3><div class="pairs">${chips(item.storage.files, "/min")}</div>`);
     }
     if (table === "registry" && item.registry) {
       parts.push(`<p class="note">${registrySummary(item.registry)}</p>`);
-      parts.push(`<h3>What changed most</h3><div class="pairs">${chips(item.registry.fields, "/min")}</div>`);
+      parts.push(`<h3>${t("registry_changed_most")}</h3><div class="pairs">${chips(item.registry.fields, "/min")}</div>`);
     }
-    return `<div class="detail">${parts.join("") || `<p class="note">Nothing in this window.</p>`}</div>`;
+    return `<div class="detail">${parts.join("") || `<p class="note">${t("nothing_window")}</p>`}</div>`;
   }
 
   _statesHeader(key, label) {
@@ -1266,16 +1756,16 @@ class IntegrationInsightsPanel extends HTMLElement {
 
   _displayName(domain) {
     return domain === "core"
-      ? "Home Assistant core and unassigned work"
+      ? t("core_name")
       : this._data.names[domain] || domain;
   }
 
   _ownerName(owner) {
-    if (owner.startsWith("lib:")) return `Library ${owner.slice(4)}`;
-    if (owner.startsWith("core:")) return `Core: ${owner.slice(5)}`;
-    if (owner === "core") return "Home Assistant core code";
-    if (owner === "python") return "Python standard library";
-    if (owner === "shared") return "Shared strings and bytes";
+    if (owner.startsWith("lib:")) return t("owner_library", { name: owner.slice(4) });
+    if (owner.startsWith("core:")) return t("owner_core", { name: owner.slice(5) });
+    if (owner === "core") return t("owner_core_code");
+    if (owner === "python") return t("owner_python");
+    if (owner === "shared") return t("owner_shared");
     return this._memory.names[owner] || owner;
   }
 
@@ -1283,43 +1773,44 @@ class IntegrationInsightsPanel extends HTMLElement {
     if (!this._findings) {
       return this._error
         ? `<div class="message error">${escapeHtml(this._error)}</div>`
-        : `<div class="message">Loading…</div>`;
+        : `<div class="message">${t("loading")}</div>`;
     }
     const { verdict, findings } = this._findings;
     const problems = findings.filter((f) => f.severity === "problem").length;
     const notices = findings.filter((f) => f.severity === "notice").length;
     const measuring = findings.some((f) => f.key === "measuring");
     const head = measuring
-      ? "Still measuring"
+      ? t("still_measuring")
       : verdict === "ok"
-        ? `Nothing unusual in the last ${this._findings.minutes || FINDINGS_MINUTES} minutes`
+        ? t("nothing_unusual", { minutes: this._findings.minutes || FINDINGS_MINUTES })
         : verdict === "problem"
-        ? `${problems} ${problems === 1 ? "problem" : "problems"} found${notices ? `, ${notices} more worth a look` : ""}`
-        : `${notices} ${notices === 1 ? "thing" : "things"} worth a look`;
-    const parts = ["time on the event loop", "background threads and jobs", "state writes", "logs"];
-    if (this._data?.report?.sampler?.stores_counted !== false) parts.push("saved files");
-    parts.push("registry updates");
-    if (this._memory?.memory?.latest?.previous_taken) parts.push("memory snapshots");
-    const checked = `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`;
+        ? t(problems === 1 ? "problems_found_one" : "problems_found", { count: problems }) +
+          (notices ? t("more_worth_a_look", { count: notices }) : "")
+        : t(notices === 1 ? "worth_a_look_one" : "worth_a_look", { count: notices });
+    const parts = [t("checked_loop"), t("checked_background"), t("checked_states"), t("checked_logs")];
+    if (this._data?.report?.sampler?.stores_counted !== false) parts.push(t("checked_files"));
+    parts.push(t("checked_registry"));
+    if (this._memory?.memory?.latest?.previous_taken) parts.push(t("checked_memory"));
+    const checked = joinList(parts);
     const state = measuring ? "info" : verdict;
     const mark = measuring ? "…" : verdict === "ok" ? "✓" : verdict === "problem" ? "✕" : "!";
     const banner = `<div class="verdict ${state}" role="status">
         <div class="mark" aria-hidden="true">${mark}</div>
         <div><div class="head">${escapeHtml(head)}</div>
-        ${measuring ? "" : `<div class="sub">Checked: ${checked}.</div>`}</div>
+        ${measuring ? "" : `<div class="sub">${t("checked", { list: checked })}</div>`}</div>
       </div>`;
     const cards = findings
       .map((finding, index) => {
         const stack = `finding:${finding.key}:${finding.domain || ""}`;
         const evidence = finding.evidence.length
-          ? `<details data-stack="${escapeHtml(stack)}" ${this._openStacks.has(stack) ? "open" : ""}><summary>Details for developers</summary><ul>${finding.evidence
+          ? `<details data-stack="${escapeHtml(stack)}" ${this._openStacks.has(stack) ? "open" : ""}><summary>${t("details_for_developers")}</summary><ul>${finding.evidence
               .map((line) => `<li>${escapeHtml(line)}</li>`)
               .join("")}</ul></details>`
           : "";
         const actions = finding.domain
           ? `<div class="actions">
-              <button data-action="copyfinding" data-value="${index}">Copy report for the developer</button>
-              <button data-action="show" data-view="${FINDING_VIEWS[finding.key]?.[0] || "cpu"}" data-value="${escapeHtml(`${FINDING_VIEWS[finding.key]?.[1] || ""}${finding.domain}`)}">Show details</button>
+              <button data-action="copyfinding" data-value="${index}">${t("copy_report")}</button>
+              <button data-action="show" data-view="${FINDING_VIEWS[finding.key]?.[0] || "cpu"}" data-value="${escapeHtml(`${FINDING_VIEWS[finding.key]?.[1] || ""}${finding.domain}`)}">${t("show_details")}</button>
             </div>`
           : "";
         return `<section class="finding ${escapeHtml(finding.severity)}" data-finding="${escapeHtml(`${finding.key}:${finding.domain || ""}`)}">
@@ -1331,112 +1822,119 @@ class IntegrationInsightsPanel extends HTMLElement {
       .join("");
     const error = this._error ? `<div class="message error">${escapeHtml(this._error)}</div>` : "";
     return `${error}${banner}${cards}
-      <div class="footer">Findings use the same numbers as the other views. Two snapshots under Memory add a check for leaks.</div>`;
+      <div class="footer">${t("overview_footer")}</div>`;
   }
 
   _renderMemory() {
     const error = this._error ? `<div class="message error">${escapeHtml(this._error)}</div>` : "";
-    if (!this._memory) return error || `<div class="message">Loading…</div>`;
+    if (!this._memory) return error || `<div class="message">${t("loading")}</div>`;
     const latest = this._memory.memory.latest;
     if (!latest) {
-      return `${error}<div class="card"><div class="message">No snapshot yet. A snapshot walks the Python heap once and splits it into what each integration holds, its code and the parts of Home Assistant core. Take two some time apart to see what grows.</div>
-        <div class="actions snapshot"><button class="action" data-action="snapshot" ${this._snapshotting ? "disabled" : ""}>${this._snapshotting ? "Taking snapshot…" : "Take snapshot"}</button></div></div>`;
+      return `${error}<div class="card"><div class="message">${t("no_snapshot")}</div>
+        <div class="actions snapshot"><button class="action" data-action="snapshot" ${this._snapshotting ? "disabled" : ""}>${this._snapshotting ? t("taking_snapshot") : t("take_snapshot")}</button></div></div>`;
     }
     const delta = (value, unit = "") => {
       if (value === undefined || value === null || value === 0) return "";
       const cls = value > 0 ? "up" : "down";
-      return `<span class="delta ${cls}">${value > 0 ? "+" : ""}${value.toLocaleString()}${unit}</span>`;
+      return `<span class="delta ${cls}">${value > 0 ? "+" : ""}${value.toLocaleString(LOCALE)}${unit}</span>`;
     };
     const balance = latest.balance;
     const mibTile = (label, value, sub) =>
       value === undefined
         ? ""
         : `<div class="tile"><div class="label">${label}</div>
-        <div class="value">${value.toLocaleString()} MiB</div><div class="sub">${sub}</div></div>`;
+        <div class="value">${t("mib", { value: value.toLocaleString(LOCALE) })}</div><div class="sub">${sub}</div></div>`;
     const share = (value) =>
-      balance.rss_mib ? `${Math.round((value / balance.rss_mib) * 100)} % of resident` : "&nbsp;";
-    const taken = new Date(latest.taken).toLocaleString();
+      balance.rss_mib ? t("of_resident", { percent: Math.round((value / balance.rss_mib) * 100) }) : "&nbsp;";
+    const taken = new Date(latest.taken).toLocaleString(LOCALE);
     const since = latest.previous_taken
-      ? `compared with ${new Date(latest.previous_taken).toLocaleString()}`
-      : "first snapshot, take another one to compare";
+      ? t("compared_with", { time: new Date(latest.previous_taken).toLocaleString(LOCALE) })
+      : t("first_snapshot");
     const tiles = `<div class="summary">
-      ${mibTile("Resident memory", balance.rss_mib, delta((latest.process_change || {}).rss_mib, " MiB") || "&nbsp;")}
-      ${mibTile("Integrations", balance.integration_mib, share(balance.integration_mib))}
-      ${mibTile("Libraries", balance.library_mib, share(balance.library_mib))}
-      ${mibTile("Home Assistant core", balance.core_mib, share(balance.core_mib))}
-      ${mibTile("Outside Python objects", balance.not_in_python_mib, "interpreter, native code, allocator")}
-      <div class="tile"><div class="label">Snapshot</div>
+      ${mibTile(t("resident_memory"), balance.rss_mib, delta((latest.process_change || {}).rss_mib, " MiB") || "&nbsp;")}
+      ${mibTile(t("integrations"), balance.integration_mib, share(balance.integration_mib))}
+      ${mibTile(t("libraries"), balance.library_mib, share(balance.library_mib))}
+      ${mibTile(t("ha_core"), balance.core_mib, share(balance.core_mib))}
+      ${mibTile(t("outside_python"), balance.not_in_python_mib, t("outside_python_sub"))}
+      <div class="tile"><div class="label">${t("snapshot")}</div>
         <div class="value">${escapeHtml(taken)}</div>
-        <div class="sub">${escapeHtml(since)} · walk ${latest.walk_ms.toLocaleString()} ms</div></div>
+        <div class="sub">${escapeHtml(t("snapshot_sub", { since, ms: latest.walk_ms.toLocaleString(LOCALE) }))}</div></div>
     </div>`;
     const rows = latest.owners
       .map((row) => {
         const expanded = this._memExpanded.has(row.owner);
         const c = row.change || {};
         const detail = expanded
-          ? `<div class="detail"><p class="note">Data ${row.data_kib.toLocaleString()} KiB · code ${row.code_kib.toLocaleString()} KiB · not reached from a root ${row.unreached_kib.toLocaleString()} KiB · dispatcher connections ${row.dispatcher.toLocaleString()}${delta(c.dispatcher)}</p></div>`
+          ? `<div class="detail"><p class="note">${t("memory_detail", {
+              data: row.data_kib.toLocaleString(LOCALE),
+              code: row.code_kib.toLocaleString(LOCALE),
+              unreached: row.unreached_kib.toLocaleString(LOCALE),
+              dispatcher: row.dispatcher.toLocaleString(LOCALE),
+            })}${delta(c.dispatcher)}</p></div>`
           : "";
         return `<div class="row mem" data-action="memtoggle" data-value="${escapeHtml(row.owner)}" role="button" tabindex="0" aria-expanded="${expanded}">
             <div class="name"><div class="title"><svg class="chev" viewBox="0 0 24 24"><path fill="currentColor" d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"></path></svg>
               <span>${escapeHtml(this._ownerName(row.owner))}</span></div><div class="domain">${escapeHtml(row.owner)}</div></div>
-            <div class="num">${Math.round(row.kib).toLocaleString()}${delta(c.kib && Math.round(c.kib))}</div>
-            <div class="num">${Math.round(row.data_kib).toLocaleString()}</div>
-            <div class="num">${row.listeners.toLocaleString()}${delta(c.listeners)}</div>
-            <div class="num col-wide">${row.timers.toLocaleString()}${delta(c.timers)}</div>
-            <div class="num col-wide">${row.tasks.toLocaleString()}${delta(c.tasks)}</div>
+            <div class="num">${Math.round(row.kib).toLocaleString(LOCALE)}${delta(c.kib && Math.round(c.kib))}</div>
+            <div class="num">${Math.round(row.data_kib).toLocaleString(LOCALE)}</div>
+            <div class="num">${row.listeners.toLocaleString(LOCALE)}${delta(c.listeners)}</div>
+            <div class="num col-wide">${row.timers.toLocaleString(LOCALE)}${delta(c.timers)}</div>
+            <div class="num col-wide">${row.tasks.toLocaleString(LOCALE)}${delta(c.tasks)}</div>
           </div>${detail}`;
       })
       .join("");
     return `${error}${tiles}<div class="card">
-        <div class="card-head mem"><div>Owner</div><div class="num">KiB</div><div class="num">Data KiB</div><div class="num">Listeners</div><div class="num col-wide">Timers</div><div class="num col-wide">Tasks</div></div>
+        <div class="card-head mem"><div>${t("col_owner")}</div><div class="num">${t("col_kib")}</div><div class="num">${t("col_data_kib")}</div><div class="num">${t("col_listeners")}</div><div class="num col-wide">${t("col_timers")}</div><div class="num col-wide">${t("col_tasks")}</div></div>
         ${rows}
       </div>
-      <div class="footer">Every Python object is counted once, for the first owner that holds it. Integrations come first, through their config entries, hass.data and entities. Then code per module, then Home Assistant core. Sizes are shallow, so memory held by native code shows only in "Outside Python objects".</div>`;
+      <div class="footer">${t("memory_footer")}</div>`;
   }
 
   _renderDetail(brief) {
     const detail = this._details.get(brief.domain);
-    if (!detail) return `<div class="detail"><p class="note">Loading…</p></div>`;
+    if (!detail) return `<div class="detail"><p class="note">${t("loading")}</p></div>`;
     const item = detail.item;
-    if (!item) return `<div class="detail"><p class="note">No data in this window.</p></div>`;
+    if (!item) return `<div class="detail"><p class="note">${t("no_data")}</p></div>`;
     const parts = [];
-    if (item.domain === "core") parts.push(`<p class="note">${CORE_NOTE}</p>`);
+    if (item.domain === "core") parts.push(`<p class="note">${t("core_note")}</p>`);
     if (item.via_library_ms_per_min) {
       parts.push(
-        `<p class="note">${ms(item.via_library_ms_per_min)} ms/min of this ran in libraries that only this integration uses.</p>`
+        `<p class="note">${t("via_library", { value: ms(item.via_library_ms_per_min) })}</p>`
       );
     }
     if (item.via_context_ms_per_min) {
       parts.push(
-        `<p class="note">${ms(item.via_context_ms_per_min)} ms/min of this is core and shared library code that ran for one of this integration's config entries, such as parsing its HTTP responses.</p>`
+        `<p class="note">${t("via_context", { value: ms(item.via_context_ms_per_min) })}</p>`
       );
     }
     if (item.state_writes) {
       const sw = item.state_writes;
       const chips = Object.entries(sw.entities || {})
-        .map(([entityId, value]) => `<span class="chip">${escapeHtml(entityId)} · ${value}/min</span>`)
+        .map(([entityId, value]) => `<span class="chip">${escapeHtml(entityId)} · ${plain(value)}/min</span>`)
         .join("");
-      const size = sw.attribute_kib_per_min ? ` Changed attributes: ${sw.attribute_kib_per_min} KiB per minute.` : "";
+      const size = sw.attribute_kib_per_min
+        ? t("changed_attributes_size", { value: plain(sw.attribute_kib_per_min) })
+        : "";
       parts.push(
-        `<h3>State writes</h3><p class="note">${amount(sw.per_min)} writes per minute: ${amount(sw.changes_per_min)} changes, ${amount(sw.attributes_only_per_min)} changed only attributes, ${amount(sw.repeated_per_min)} repeated.${size} Most changes:</p><div class="pairs">${chips}</div>`
+        `<h3>${t("state_writes")}</h3><p class="note">${this._writesSummary(sw)}${size}${t("most_changes_inline")}</p><div class="pairs">${chips}</div>`
       );
     }
     if (item.logs) {
       const lg = item.logs;
       const chips = Object.entries(lg.loggers)
-        .map(([name, value]) => `<span class="chip">${escapeHtml(name)} · ${value}/min</span>`)
+        .map(([name, value]) => `<span class="chip">${escapeHtml(name)} · ${plain(value)}/min</span>`)
         .join("");
       parts.push(
-        `<h3>Log</h3><p class="note">${logSummary(lg)}.</p><div class="pairs">${chips}</div>`
+        `<h3>${t("log")}</h3><p class="note">${logSummary(lg)}.</p><div class="pairs">${chips}</div>`
       );
     }
     if (item.storage) {
       const st = item.storage;
       const chips = Object.entries(st.files)
-        .map(([key, value]) => `<span class="chip">${escapeHtml(key)} · ${value}/min</span>`)
+        .map(([key, value]) => `<span class="chip">${escapeHtml(key)} · ${plain(value)}/min</span>`)
         .join("");
       parts.push(
-        `<h3>Saved files</h3><p class="note">${amount(st.writes_per_min)} saves per minute, ${amount(st.kib_per_min)} KiB per minute.</p><div class="pairs">${chips}</div>`
+        `<h3>${t("saved_files")}</h3><p class="note">${t("saves_summary", { saves: amount(st.writes_per_min), kib: amount(st.kib_per_min) })}</p><div class="pairs">${chips}</div>`
       );
     }
     if (item.registry) {
@@ -1444,12 +1942,16 @@ class IntegrationInsightsPanel extends HTMLElement {
         .map(([key, value]) => `<span class="chip">${escapeHtml(key)} · ${value}/min</span>`)
         .join("");
       parts.push(
-        `<h3>Registry updates</h3><p class="note">${registrySummary(item.registry)}</p><div class="pairs">${chips}</div>`
+        `<h3>${t("registry_updates")}</h3><p class="note">${registrySummary(item.registry)}</p><div class="pairs">${chips}</div>`
       );
     }
     if (item.stall) {
       parts.push(
-        `<h3>Event loop stood still</h3><p class="note">${ms(item.stall.ms)} ms at a stretch, ended ${escapeHtml(localTime(item.stall.at))}. Running at that moment: <span class="code">${escapeHtml(item.stall.function)}</span>.</p>`
+        `<h3>${t("stall")}</h3><p class="note">${t("stall_text", {
+          ms: ms(item.stall.ms),
+          time: escapeHtml(localTime(item.stall.at)),
+          function: `<span class="code">${escapeHtml(item.stall.function)}</span>`,
+        })}</p>`
       );
     }
     if (item.callbacks) {
@@ -1458,11 +1960,17 @@ class IntegrationInsightsPanel extends HTMLElement {
         .map(
           (row) => `<div class="spot"><div class="code">${escapeHtml(row.function)}</div>
             <div class="num">${ms(row.wall_ms_per_min)} ms/min</div>
-            <div class="lines"><span class="chip">${amount(row.per_min)} per min</span></div></div>`
+            <div class="lines"><span class="chip">${t("per_min", { value: amount(row.per_min) })}</span></div></div>`
         )
         .join("");
       parts.push(
-        `<h3>Event loop callbacks</h3><p class="note">${ms(cb.wall_ms_per_min)} ms/min of wall time on the event loop, measured exactly, ${amount(cb.per_min)} callbacks per minute. Longest: ${ms(cb.longest_ms)} ms at ${escapeHtml(localTime(cb.longest_at))} in <span class="code">${escapeHtml(cb.longest_function)}</span>.</p>${rows}`
+        `<h3>${t("callbacks")}</h3><p class="note">${t("callbacks_text", {
+          wall: ms(cb.wall_ms_per_min),
+          count: amount(cb.per_min),
+          longest: ms(cb.longest_ms),
+          time: escapeHtml(localTime(cb.longest_at)),
+          function: `<span class="code">${escapeHtml(cb.longest_function)}</span>`,
+        })}</p>${rows}`
       );
     }
     if (item.executor) {
@@ -1471,31 +1979,35 @@ class IntegrationInsightsPanel extends HTMLElement {
         .map(
           (job) => `<div class="spot"><div class="code">${escapeHtml(job.function)}</div>
             <div class="num">${ms(job.cpu_ms_per_min)} ms/min</div>
-            <div class="lines"><span class="chip">${amount(job.per_min)} per min</span></div></div>`
+            <div class="lines"><span class="chip">${t("per_min", { value: amount(job.per_min) })}</span></div></div>`
         )
         .join("");
       parts.push(
-        `<h3>Executor jobs</h3><p class="note">${ms(ex.cpu_ms_per_min)} ms/min CPU, ${ms(ex.wall_ms_per_min)} ms/min of worker time, ${amount(ex.jobs_per_min)} jobs per minute.</p>${jobs}`
+        `<h3>${t("executor")}</h3><p class="note">${t("executor_text", {
+          cpu: ms(ex.cpu_ms_per_min),
+          wall: ms(ex.wall_ms_per_min),
+          jobs: amount(ex.jobs_per_min),
+        })}</p>${jobs}`
       );
     }
     if (item.threads) {
       const chips = Object.entries(item.threads.by_name)
         .map(([name, value]) => `<span class="chip">${escapeHtml(name)} · ${ms(value)}</span>`)
         .join("");
-      parts.push(`<h3>Threads</h3><div class="pairs">${chips}</div>`);
+      parts.push(`<h3>${t("threads")}</h3><div class="pairs">${chips}</div>`);
     }
     if (item.hot_spots.length) {
       const spots = item.hot_spots
         .map((spot) => {
           const chips = Object.entries(spot.lines)
-            .map(([line, value]) => `<span class="chip">line ${escapeHtml(line)} · ${ms(value)}</span>`)
+            .map(([line, value]) => `<span class="chip">${t("line", { line: escapeHtml(line), value: ms(value) })}</span>`)
             .join("");
           return `<div class="spot"><div class="code">${escapeHtml(spot.function)}</div>
             <div class="num">${ms(spot.loop_cpu_ms_per_min)} ms/min</div>
             <div class="lines">${chips}</div></div>`;
         })
         .join("");
-      parts.push(`<h3>Hot spots</h3>${spots}`);
+      parts.push(`<h3>${t("hot_spots")}</h3>${spots}`);
     }
     const pairs = (title, values, label = (key) => key, mono = false) => {
       const entries = Object.entries(values);
@@ -1508,32 +2020,32 @@ class IntegrationInsightsPanel extends HTMLElement {
         .join("");
       parts.push(`<h3>${title}</h3><div class="pairs">${chips}</div>`);
     };
-    pairs("Devices", item.devices, (key) => detail.device_names[key] || key);
+    pairs(t("devices"), item.devices, (key) => detail.device_names[key] || key);
     pairs(
-      "Entities",
+      t("entities"),
       item.entities,
       (key) => {
         const name = detail.entity_names[key];
         return name ? `${name} (${key})` : key;
       }
     );
-    pairs("Libraries", item.libraries, undefined, true);
-    pairs("Triggered by", item.triggered_by, (key) => this._data.names[key] || key);
-    pairs("Config entries", item.config_entries, (key) => detail.entry_titles[key] || key);
+    pairs(t("libraries"), item.libraries, undefined, true);
+    pairs(t("triggered_by"), item.triggered_by, (key) => this._data.names[key] || key);
+    pairs(t("config_entries"), item.config_entries, (key) => detail.entry_titles[key] || key);
     if (item.stacks.length) {
       const stacks = item.stacks
         .map((stack, index) => {
           const key = `${item.domain}:${index}`;
           const frames = stack.frames.map((frame) => `<li>${escapeHtml(frame)}</li>`).join("");
           return `<details data-stack="${escapeHtml(key)}" ${this._openStacks.has(key) ? "open" : ""}>
-            <summary>Stack ${index + 1} · ${ms(stack.loop_cpu_ms_per_min)} ms/min</summary>
+            <summary>${t("stack", { number: index + 1, value: ms(stack.loop_cpu_ms_per_min) })}</summary>
             <ol class="frames">${frames}</ol></details>`;
         })
         .join("");
-      parts.push(`<h3>Stacks, innermost first</h3>${stacks}`);
+      parts.push(`<h3>${t("stacks")}</h3>${stacks}`);
     }
     parts.push(
-      `<div class="actions"><button class="action" data-action="copy" data-value="${escapeHtml(item.domain)}">Copy as text</button></div>`
+      `<div class="actions"><button class="action" data-action="copy" data-value="${escapeHtml(item.domain)}">${t("copy_as_text")}</button></div>`
     );
     return `<div class="detail">${parts.join("")}</div>`;
   }
