@@ -235,9 +235,9 @@ const STRINGS = {
     window: "Venster",
     col_integration: "Integratie",
     // CPU
-    event_loop_cpu: "CPU gebeurtenislus",
+    event_loop_cpu: "CPU event loop",
     of_one_core: "{value} van één kern",
-    event_loop_busy: "Gebeurtenislus bezig",
+    event_loop_busy: "Event loop bezig",
     event_loop_busy_sub: "kloktijd, inclusief wachten op de GIL of op blokkerende aanroepen",
     background_cpu: "CPU op de achtergrond",
     background_cpu_sub: "executor {executor} · threads {threads}",
@@ -248,15 +248,15 @@ const STRINGS = {
     sampler_problems: "Problemen: {count}",
     sampler_ok: "OK",
     sampler_sub: "verloren {lost} · fouten {errors} · vertragingen {slowdowns}",
-    no_samples: "Nog geen metingen. De lus heeft niets gedaan.",
+    no_samples: "Nog geen metingen. De event loop heeft niets gedaan.",
     few_samples: "weinig metingen",
     few_samples_title: "Minder dan 20 metingen: het getal is een ruwe schatting",
-    col_loop: "Lus ms/min|Lus",
+    col_loop: "Loop ms/min|Loop",
     col_background: "Achtergrond|Achtergr.",
     col_core: "van een kern|Kern",
     col_samples: "Metingen",
     cpu_footer:
-      "CPU-tijd op de gebeurtenislus, gemeten na elke {interval} ms CPU-tijd van de lus. Callbacks, " +
+      "CPU-tijd op de event loop, gemeten na elke {interval} ms CPU-tijd van de loop. Callbacks, " +
       "executor-taken en threads worden exact gemeten. Bijgewerkt {time}",
     // States
     changes: "Wijzigingen",
@@ -338,7 +338,7 @@ const STRINGS = {
     more_worth_a_look: ", nog {count} om naar te kijken",
     worth_a_look_one: "{count} punt om naar te kijken",
     worth_a_look: "{count} punten om naar te kijken",
-    checked_loop: "tijd op de gebeurtenislus",
+    checked_loop: "tijd op de event loop",
     checked_background: "threads en taken op de achtergrond",
     checked_states: "statusupdates",
     checked_logs: "logs",
@@ -397,11 +397,11 @@ const STRINGS = {
     most_changes_inline: " Meeste wijzigingen:",
     log: "Log",
     saves_summary: "{saves} keer opgeslagen per minuut, {kib} KiB per minuut.",
-    stall: "Gebeurtenislus stond stil",
+    stall: "Event loop stond stil",
     stall_text: "{ms} ms aan één stuk, geëindigd om {time}. Op dat moment actief: {function}.",
-    callbacks: "Callbacks op de gebeurtenislus",
+    callbacks: "Callbacks op de event loop",
     callbacks_text:
-      "{wall} ms/min kloktijd op de gebeurtenislus, exact gemeten, {count} callbacks per minuut. " +
+      "{wall} ms/min kloktijd op de event loop, exact gemeten, {count} callbacks per minuut. " +
       "Langste: {longest} ms om {time} in {function}.",
     executor: "Executor-taken",
     executor_text: "{cpu} ms/min CPU, {wall} ms/min werktijd van workers, {jobs} taken per minuut.",
