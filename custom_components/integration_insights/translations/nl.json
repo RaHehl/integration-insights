@@ -154,6 +154,18 @@
     "busy_storage_built_in": {
       "title": "{name} schrijft vaak bestanden",
       "description": "In de afgelopen {minutes} minuten sloeg {name} zijn bestanden {per_min} keer per minuut op, {kib} KiB per minuut. Elke keer opslaan vervangt een heel bestand, wat de SD-kaart van een Raspberry Pi en andere flashopslag laat slijten.\n\nWat je kunt doen:\n- {name} hoort bij Home Assistant en wordt daarmee bijgewerkt. Controleer of een nieuwere versie van Home Assistant het oplost.\n- Zoek een melding, of maak er een aan, in [de issuetracker van Home Assistant]({issues_url}) en voeg het rapport van deze pagina toe."
+    },
+    "busy_registry": {
+      "title": "{name} blijft het register wijzigen",
+      "description": "In de afgelopen {minutes} minuten wijzigde {name} {updates} keer per minuut items in het entiteiten- of apparatenregister. Home Assistant sloeg het register daardoor {saves} keer per minuut op. Elke keer wordt het hele bestand vervangen; op een groot systeem kan dat tientallen megabytes zijn, en het slijt de SD-kaart van een Raspberry Pi en ander flashgeheugen. Als alles eenmaal is ingesteld, veranderen items zelden, dus een constante stroom betekent meestal dat een waarde heen en weer springt.\n\nWat je kunt doen:\n- Controleer of iets {name} regelmatig herlaadt, bijvoorbeeld een automatisering.\n- Controleer of er een update van {name} beschikbaar is.\n- Zoek een melding, of maak er een aan, in [de issuetracker]({issues_url}) en voeg het rapport van deze pagina toe. In de details staan de velden die veranderen."
+    },
+    "busy_registry_built_in": {
+      "title": "{name} blijft het register wijzigen",
+      "description": "In de afgelopen {minutes} minuten wijzigde {name} {updates} keer per minuut items in het entiteiten- of apparatenregister. Home Assistant sloeg het register daardoor {saves} keer per minuut op. Elke keer wordt het hele bestand vervangen; op een groot systeem kan dat tientallen megabytes zijn, en het slijt de SD-kaart van een Raspberry Pi en ander flashgeheugen. Als alles eenmaal is ingesteld, veranderen items zelden, dus een constante stroom betekent meestal dat een waarde heen en weer springt.\n\nWat je kunt doen:\n- Controleer of iets {name} regelmatig herlaadt, bijvoorbeeld een automatisering.\n- {name} hoort bij Home Assistant en wordt daarmee bijgewerkt. Controleer of een nieuwere versie van Home Assistant het oplost.\n- Zoek een melding, of maak er een aan, in [de issuetracker van Home Assistant]({issues_url}) en voeg het rapport van deze pagina toe. In de details staan de velden die veranderen."
+    },
+    "busy_registry_configured": {
+      "title": "{name} blijft het register wijzigen",
+      "description": "In de afgelopen {minutes} minuten wijzigde {name} {updates} keer per minuut items in het entiteiten- of apparatenregister. Home Assistant sloeg het register daardoor {saves} keer per minuut op. Elke keer wordt het hele bestand vervangen; op een groot systeem kan dat tientallen megabytes zijn, en het slijt de SD-kaart van een Raspberry Pi en ander flashgeheugen. Als alles eenmaal is ingesteld, veranderen items zelden, dus een constante stroom betekent meestal dat een waarde heen en weer springt.\n\nWat je kunt doen:\n- Deze entiteiten komen uit je eigen configuratie van {name}. Controleer of iets het regelmatig herlaadt, bijvoorbeeld een automatisering.\n- In de details staan de velden die veranderen. Is het een naam, pictogram of eenheid die een template instelt, controleer dan of die echt moet veranderen."
     }
   }
 }
