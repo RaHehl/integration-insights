@@ -15,6 +15,7 @@ TOP_CALLBACKS = 5
 TOP_STATE_ENTITIES = 5
 TOP_LOGGERS = 5
 TOP_STORE_KEYS = 5
+TOP_REGISTRY_FIELDS = 5
 MAX_STATE_ENTITIES_PER_MINUTE = 100
 
 WINDOW_MINUTES = 60
@@ -57,6 +58,14 @@ class LogCounts(NamedTuple):
     loggers: Counter[str]  # warnings and errors by logger
     # Of the warnings: the recorder's about attributes it cannot store
     oversized: int = 0
+
+
+class RegistryUpdates(NamedTuple):
+    """Entity and device registry updates of one integration since the last drain."""
+
+    domain: str
+    updates: int
+    fields: Counter[str]  # by registry and changed field
 
 
 class StoreWrites(NamedTuple):
@@ -142,6 +151,11 @@ class _Domain:
     store_writes: int = 0
     store_bytes: int = 0
     store_keys: Counter[str] = field(default_factory=Counter)
+    # Entity and device registry updates, and in how many drains there were
+    # any: a registry is saved once for all updates within ten seconds
+    registry_updates: int = 0
+    registry_rounds: int = 0
+    registry_fields: Counter[str] = field(default_factory=Counter)
 
     def note_block(self, ns: int, at: float, function: str) -> None:
         if ns > self.block_ns:
@@ -191,6 +205,9 @@ class _Domain:
         self.store_writes += other.store_writes
         self.store_bytes += other.store_bytes
         self.store_keys.update(other.store_keys)
+        self.registry_updates += other.registry_updates
+        self.registry_rounds += other.registry_rounds
+        self.registry_fields.update(other.registry_fields)
 
     def merge_totals(self, other: _Domain, sign: int = 1) -> None:
         """Add (or with sign -1 remove) only the numbers, not the counters.
@@ -219,6 +236,8 @@ class _Domain:
         self.log_oversized += sign * other.log_oversized
         self.store_writes += sign * other.store_writes
         self.store_bytes += sign * other.store_bytes
+        self.registry_updates += sign * other.registry_updates
+        self.registry_rounds += sign * other.registry_rounds
 
     def totals_are_zero(self) -> bool:
         return not (
@@ -242,6 +261,7 @@ class _Domain:
             or self.log_warning
             or self.log_error
             or self.store_writes
+            or self.registry_updates
         )
 
     @property
@@ -419,6 +439,16 @@ class Collector:
             stats.store_writes += record.writes
             stats.store_bytes += record.size
             stats.store_keys = _capped(stats.store_keys, record.keys)
+
+    def add_registry_updates(self, updates: list[RegistryUpdates], now: float) -> None:
+        """Add registry updates counted before `now`."""
+        bucket = self._bucket(now)
+        for record in updates:
+            if (stats := bucket.domains.get(record.domain)) is None:
+                stats = bucket.domains[record.domain] = _Domain()
+            stats.registry_updates += record.updates
+            stats.registry_rounds += 1
+            stats.registry_fields = _capped(stats.registry_fields, record.fields)
 
     def add_loop_busy(self, busy_ns: int, now: float) -> None:
         """Add wall time the loop spent outside select() before `now`."""
@@ -603,7 +633,7 @@ class Collector:
         sums: dict[str, list[int]] = {}
         for part in parts:
             for domain, stats in part.domains.items():
-                row = sums.setdefault(domain, [0] * 18)
+                row = sums.setdefault(domain, [0] * 20)
                 row[0] += stats.cpu_ns
                 row[1] += stats.executor_cpu_ns + stats.thread_cpu_ns
                 row[2] += stats.samples
@@ -622,7 +652,9 @@ class Collector:
                 row[15] += stats.store_bytes
                 row[16] += stats.log_info
                 row[17] += stats.log_oversized
-        idle = sums.pop("idle", [0] * 18)
+                row[18] += stats.registry_updates
+                row[19] += stats.registry_rounds
+        idle = sums.pop("idle", [0] * 20)
         longest = self._longest(now, minutes)
         integrations = []
         for domain, (
@@ -644,6 +676,8 @@ class Collector:
             store_bytes,
             log_info,
             log_oversized,
+            registry_updates,
+            registry_rounds,
         ) in sorted(
             sums.items(), key=lambda item: (-(item[1][0] + item[1][1]), item[0])
         ):
@@ -681,6 +715,9 @@ class Collector:
             if store_writes:
                 item["store_writes_per_min"] = round(store_writes / span, 2)
                 item["store_kib_per_min"] = round(store_bytes / 1024 / span, 2)
+            if registry_updates:
+                item["registry_updates_per_min"] = round(registry_updates / span, 2)
+                item["registry_saves_per_min"] = round(registry_rounds / span, 2)
             if (block := longest.get(domain)) is not None:
                 if block[0]:
                     item["longest_ms"] = round(block[0] / 1e6, 1)
@@ -895,6 +932,15 @@ def _item(domain: str, stats: _Domain, span: float) -> dict[str, Any]:
             "files": {
                 key: round(count / span, 2)
                 for key, count in _ranked(stats.store_keys, TOP_STORE_KEYS)
+            },
+        }
+    if stats.registry_updates:
+        item["registry"] = {
+            "updates_per_min": round(stats.registry_updates / span, 2),
+            "saves_per_min": round(stats.registry_rounds / span, 2),
+            "fields": {
+                name: round(count / span, 2)
+                for name, count in _ranked(stats.registry_fields, TOP_REGISTRY_FIELDS)
             },
         }
     if stats.block_ns:

@@ -29,7 +29,7 @@ from homeassistant.config_entries import ConfigEntryState, current_entry
 from homeassistant.const import EVENT_HOMEASSISTANT_STARTED, EVENT_HOMEASSISTANT_STOP
 from homeassistant.core import CoreState, HomeAssistant, ServiceCall
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
@@ -540,7 +540,58 @@ async def test_attribute_size_is_what_the_recorder_serializes(
         del hass.data["recorder_instance"]
     # Saves belong to whoever saves: the wrapper looks like the original and
     # the sampler looks through it
-    assert insights.stores.wrapper_code in insights.sampler.skip_codes
+    assert id(insights.stores.wrapper_code) in insights.sampler.skip_code_ids
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_registry_updates_are_counted_by_field(hass: HomeAssistant) -> None:
+    """Updates count for the integration of the entry, one round per drain."""
+    foo = MockConfigEntry(domain="foo")
+    foo.add_to_hass(hass)
+    entry = MockConfigEntry(domain=DOMAIN)
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    insights = entry.runtime_data
+    insights.drain()
+    entities = er.async_get(hass)
+    devices = dr.async_get(hass)
+    entity_id = entities.async_get_or_create("sensor", "solar", "power").entity_id
+    device = devices.async_get_or_create(
+        config_entry_id=foo.entry_id, identifiers={("foo", "1")}
+    )
+    await hass.async_block_till_done()
+    insights.drain()
+    for name in ("Power", None):
+        entities.async_update_entity(entity_id, original_name=name)
+        await hass.async_block_till_done()
+        insights.drain()
+    devices.async_update_device(device.id, sw_version="2")
+    devices.async_remove_device(device.id)
+    entities.async_remove(entity_id)
+    await hass.async_block_till_done()
+    insights.drain()
+
+    now = time.monotonic()
+    solar = insights.collector.detail("solar", now, now - 60)
+    assert solar["registry"] == {
+        "updates_per_min": 4,
+        "saves_per_min": 4,
+        "fields": {
+            "entity: original_name": 2,
+            "entity: create": 1,
+            "entity: remove": 1,
+        },
+    }
+    fields = insights.collector.detail("foo", now, now - 60)["registry"]["fields"]
+    assert fields["device: create"] == fields["device: remove"] == 1
+    assert fields["device: sw_version"] == 1
+    summary = {
+        item["domain"]: item
+        for item in insights.collector.summary(now, now - 60)["integrations"]
+    }
+    assert summary["foo"]["registry_updates_per_min"] == 3
+    assert summary["foo"]["registry_saves_per_min"] == 2
     assert await hass.config_entries.async_unload(entry.entry_id)
 
 

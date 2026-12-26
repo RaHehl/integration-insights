@@ -679,3 +679,26 @@ def test_recorder_warnings_back_large_attributes_not_noisy_logs() -> None:
     assert findings[0].evidence[-1] == (
         "recorder warnings about attributes it cannot store: 12/min"
     )
+
+
+def test_steady_registry_updates_are_found() -> None:
+    """What counts is how often a registry is saved, not how much changed at once."""
+    item = {
+        **_item("foo"),
+        "registry_updates_per_min": 20,
+        "registry_saves_per_min": 1,
+    }
+    detail = _detail(registry={"fields": {"entity: original_name": 20}})
+    findings = find(_summary([item]), lambda _: detail, {})
+    assert _keys(findings) == [("busy_registry", NOTICE, "foo")]
+    assert findings[0].evidence == ["entity: original_name: 20/min"]
+    # No allowance for built-in integrations, theirs should hold still too
+    assert _keys(
+        find(_summary([item]), lambda _: detail, {}, built_in=lambda _d: True)
+    ) == [("busy_registry", NOTICE, "foo")]
+    one_reload = {
+        **item,
+        "registry_updates_per_min": 1_700,
+        "registry_saves_per_min": 0.07,
+    }
+    assert find(_summary([one_reload]), lambda _: detail, {}) == []

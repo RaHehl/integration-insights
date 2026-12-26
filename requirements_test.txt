@@ -1,3 +1,5 @@
 pytest-homeassistant-custom-component==0.13.375
 # The panel depends on frontend, which imports it during setup.
 home-assistant-frontend==20260930.5
+# Home Assistant's own version, its test helpers need it.
+habluetooth==7.1.2

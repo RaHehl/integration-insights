@@ -57,6 +57,12 @@ DEBUG_NOTICE_PER_MIN = 300
 # whole file, which wears out the SD card of a Raspberry Pi.
 STORE_NOTICE_PER_MIN = 6
 STORE_PROBLEM_PER_MIN = 60
+# Saves per minute that updates of the entity or device registry cause. Home
+# Assistant saves a registry once for all updates within ten seconds, so what
+# counts is how often there are any: a reload that updates a thousand entities
+# is one save, a value that flips every minute is one each time.
+REGISTRY_NOTICE_PER_MIN = 0.5
+REGISTRY_PROBLEM_PER_MIN = 3
 # Shorter windows move too much to judge.
 MIN_MINUTES = 5
 # Lost samples are expected now and then, a steady share skews the numbers.
@@ -203,6 +209,7 @@ def _cpu_findings(
     )
     log_debug = item.get("log_debug_per_min", 0)
     store_writes = item.get("store_writes_per_min", 0)
+    registry_saves = item.get("registry_saves_per_min", 0)
     if (
         loop < LOOP_NOTICE_MS * HOLD
         and background < background_notice * HOLD
@@ -213,6 +220,7 @@ def _cpu_findings(
         and log_warnings < LOG_NOTICE_PER_MIN * HOLD
         and log_debug < DEBUG_NOTICE_PER_MIN * HOLD
         and store_writes < STORE_NOTICE_PER_MIN * output_factor * HOLD
+        and registry_saves < REGISTRY_NOTICE_PER_MIN * HOLD
     ):
         return []
     if (info := detail(domain)) is None:
@@ -421,6 +429,29 @@ def _output_findings(
                 [
                     f"{key}: {_rate(per_min)}/min"
                     for key, per_min in list(store.get("files", {}).items())[
+                        :EVIDENCE_LINES
+                    ]
+                ],
+            )
+        )
+    registry = info.get("registry", {})
+    registry_saves = item.get("registry_saves_per_min", 0)
+    if registry_saves >= REGISTRY_NOTICE_PER_MIN * hold("busy_registry", domain):
+        findings.append(
+            Finding(
+                "busy_registry",
+                hold.severity(
+                    "busy_registry", domain, registry_saves, REGISTRY_PROBLEM_PER_MIN
+                ),
+                domain,
+                {
+                    "updates": _rate(item.get("registry_updates_per_min", 0)),
+                    "saves": _rate(registry_saves),
+                    "minutes": minutes,
+                },
+                [
+                    f"{name}: {_rate(per_min)}/min"
+                    for name, per_min in list(registry.get("fields", {}).items())[
                         :EVIDENCE_LINES
                     ]
                 ],

@@ -240,3 +240,33 @@ def test_finalizer_reads_the_entry_from_the_transports_reader_handle() -> None:
     record = finalizer(transport)
     assert (record.domain, record.libraries) == ("core", ("aiohttp",))
     assert (record.entry_id, record.entry_domain) == ("e1", "foo")
+
+
+class ProtectedCode:
+    """Code whose bytecode can't be read, like what PyArmor makes.
+
+    With a real code object like that, hashing it or comparing it with another
+    one crashes the interpreter.
+    """
+
+    co_name = co_qualname = "update"
+    co_filename = "<frozen protected>"
+    co_argcount = 0
+    co_varnames = ()
+
+    def __hash__(self) -> int:
+        """Read the bytecode."""
+        raise AssertionError("hashed")
+
+    def __eq__(self, other: object) -> bool:
+        """Read the bytecode."""
+        raise AssertionError("compared")
+
+
+def test_protected_code_is_not_read() -> None:
+    """Code objects on the stack are neither hashed nor compared."""
+    sampler = Sampler()
+    sampler.skip_code_ids = frozenset({1})
+    inner: Any = SimpleNamespace(f_code=ProtectedCode(), f_lasti=0, f_back=None)
+    outer: Any = SimpleNamespace(f_code=ProtectedCode(), f_lasti=0, f_back=inner)
+    assert sampler.walk(outer, 0).domain == "core"
