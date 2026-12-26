@@ -1,6 +1,7 @@
 """Tests for the sidebar panel and its WebSocket API."""
 
 import time
+from unittest.mock import patch
 
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
@@ -10,6 +11,7 @@ from pytest_homeassistant_custom_component.typing import (
 )
 
 from custom_components.integration_insights.const import DOMAIN, PANEL_URL_PATH
+from custom_components.integration_insights.panel import async_register_panel
 from custom_components.integration_insights.sampler import Record, is_supported
 from homeassistant.components.frontend import DATA_PANELS
 from homeassistant.core import HomeAssistant
@@ -49,6 +51,23 @@ async def test_panel_follows_entry(
     assert PANEL_URL_PATH not in hass.data[DATA_PANELS]
     assert await hass.config_entries.async_setup(entry.entry_id)
     assert PANEL_URL_PATH in hass.data[DATA_PANELS]
+
+
+async def test_panel_title_follows_language(hass: HomeAssistant) -> None:
+    """The sidebar title is the integration title in the language of Home Assistant."""
+    await _setup(hass)
+    panels = hass.data[DATA_PANELS]
+    assert panels[PANEL_URL_PATH].sidebar_title == "Integration Insights"
+
+    panels.pop(PANEL_URL_PATH)
+    hass.config.language = "nl"
+    with patch(
+        "custom_components.integration_insights.panel.async_get_translations",
+        return_value={f"component.{DOMAIN}.title": "Integratie-inzichten"},
+    ) as get_translations:
+        await async_register_panel(hass, "1")
+    get_translations.assert_called_once_with(hass, "nl", "title", {DOMAIN})
+    assert panels[PANEL_URL_PATH].sidebar_title == "Integratie-inzichten"
 
 
 async def test_report_command(
