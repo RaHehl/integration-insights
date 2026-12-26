@@ -327,7 +327,9 @@ def test_a_wrapper_frame_is_left_out_unless_it_runs_itself() -> None:
         "import sys\ndef fetch():\n    return sys._getframe()\n",
     )
     sampler = Sampler()
-    sampler.skip_codes = frozenset({wrapper["run"].__code__, wrapper["own"].__code__})
+    sampler.skip_code_ids = frozenset(
+        {id(wrapper["run"].__code__), id(wrapper["own"].__code__)}
+    )
     through = sampler.walk(wrapper["run"](inner["fetch"]), 1)
     assert through.domain == "busy"
     assert through.trigger == "busy"

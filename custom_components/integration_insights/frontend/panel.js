@@ -106,7 +106,14 @@ const STRINGS = {
     files_not_counted: "Saved files are not counted on this version of Home Assistant.",
     logs_footer:
       "Per minute. Log records are counted by logger as they reach Home Assistant's log, files when " +
-      "they are saved through Home Assistant's storage helper. Updated {time}",
+      "they are saved through Home Assistant's storage helper. Registry updates are changes to entries " +
+      "of the entity and device registry. Updated {time}",
+    registry_updates: "Registry updates",
+    registry_updates_sub: "changes to entity and device entries, such as a name or a unit",
+    col_updates: "Updates|Upd.",
+    no_registry_updates: "No registry updates in this window.",
+    registry_changed_most: "What changed most",
+    registry_summary: "{updates} updates per minute, {saves} saves of the registry per minute.",
     loggers_most: "Loggers with the most warnings and errors",
     files_saved_most: "Files saved most",
     nothing_window: "Nothing in this window.",
@@ -134,6 +141,7 @@ const STRINGS = {
     checked_states: "state writes",
     checked_logs: "logs",
     checked_files: "saved files",
+    checked_registry: "registry updates",
     checked_memory: "memory snapshots",
     list_separator: ", ",
     list_last: "{items} and {last}",
@@ -300,7 +308,14 @@ const STRINGS = {
     files_not_counted: "Opgeslagen bestanden worden in deze versie van Home Assistant niet geteld.",
     logs_footer:
       "Per minuut. Logregels worden per logger geteld zodra ze het log van Home Assistant bereiken, " +
-      "bestanden zodra ze via de opslaghulp van Home Assistant worden opgeslagen. Bijgewerkt {time}",
+      "bestanden zodra ze via de opslaghulp van Home Assistant worden opgeslagen. Registerwijzigingen zijn " +
+      "wijzigingen in items van het entiteiten- en apparatenregister. Bijgewerkt {time}",
+    registry_updates: "Registerwijzigingen",
+    registry_updates_sub: "wijzigingen in entiteiten en apparaten, zoals een naam of eenheid",
+    col_updates: "Wijzigingen|Wijz.",
+    no_registry_updates: "Geen registerwijzigingen in dit venster.",
+    registry_changed_most: "Wat het vaakst veranderde",
+    registry_summary: "{updates} wijzigingen per minuut, het register {saves} keer per minuut opgeslagen.",
     loggers_most: "Loggers met de meeste waarschuwingen en fouten",
     files_saved_most: "Vaakst opgeslagen bestanden",
     nothing_window: "Niets in dit venster.",
@@ -328,6 +343,7 @@ const STRINGS = {
     checked_states: "statusupdates",
     checked_logs: "logs",
     checked_files: "opgeslagen bestanden",
+    checked_registry: "registerwijzigingen",
     checked_memory: "momentopnamen van het geheugen",
     list_separator: ", ",
     list_last: "{items} en {last}",
@@ -511,6 +527,13 @@ const logSummary = (lg, lang = LANG, locale = LOCALE) =>
     lang
   ) + (lg.oversized_per_min ? t("log_summary_oversized", { count: amount(lg.oversized_per_min, locale) }, lang) : "");
 
+const registrySummary = (registry, lang = LANG, locale = LOCALE) =>
+  t(
+    "registry_summary",
+    { updates: amount(registry.updates_per_min, locale), saves: amount(registry.saves_per_min, locale) },
+    lang
+  );
+
 // A rate that may be missing: an empty cell is clearer than a zero
 const rate = (value) => (value ? amount(value) : "");
 
@@ -530,6 +553,7 @@ const FINDING_VIEWS = {
   noisy_logs: ["logs", "logs:"],
   debug_logging: ["logs", "logs:"],
   busy_storage: ["logs", "files:"],
+  busy_registry: ["logs", "registry:"],
   growing_resources: ["memory", ""],
 };
 
@@ -882,6 +906,8 @@ class IntegrationInsightsPanel extends HTMLElement {
     this._logsAscending = false;
     this._filesSort = "store_writes_per_min";
     this._filesAscending = false;
+    this._registrySort = "registry_updates_per_min";
+    this._registryAscending = false;
     this._findings = undefined;
     this._memory = undefined;
     this._memExpanded = new Set();
@@ -1072,8 +1098,8 @@ class IntegrationInsightsPanel extends HTMLElement {
         this._sortAscending = false;
       }
       this._render();
-    } else if (action === "sort-logs" || action === "sort-files") {
-      const which = action === "sort-logs" ? "_logs" : "_files";
+    } else if (action === "sort-logs" || action === "sort-files" || action === "sort-registry") {
+      const which = `_${action.slice("sort-".length)}`;
       if (this[`${which}Sort`] === value) this[`${which}Ascending`] = !this[`${which}Ascending`];
       else {
         this[`${which}Sort`] = value;
@@ -1259,6 +1285,12 @@ class IntegrationInsightsPanel extends HTMLElement {
       lines.push(`Storage writes: ${st.writes_per_min} per min, ${st.kib_per_min} KiB per min`);
       for (const [key, value] of Object.entries(st.files)) {
         lines.push(`- ${key}: ${value} per min`);
+      }
+    }
+    if (item.registry) {
+      lines.push(`Registry updates: ${registrySummary(item.registry, "en", "en")}`);
+      for (const [name, value] of Object.entries(item.registry.fields)) {
+        lines.push(`- ${name}: ${value} per min`);
       }
     }
     if (item.stall) {
@@ -1596,6 +1628,7 @@ class IntegrationInsightsPanel extends HTMLElement {
     );
     const storesCounted = report.sampler?.stores_counted !== false;
     const saving = all.filter((item) => item.store_writes_per_min);
+    const registering = all.filter((item) => item.registry_updates_per_min);
     const sorted = (items, key, ascending) =>
       [...items].sort(
         (a, b) => (ascending ? 1 : -1) * ((a[key] || 0) - (b[key] || 0)) || a.domain.localeCompare(b.domain)
@@ -1613,6 +1646,9 @@ class IntegrationInsightsPanel extends HTMLElement {
       <div class="tile"><div class="label">${t("saved_files")}</div>
         <div class="value">${storesCounted ? t("per_min", { value: amount(sum(saving, "store_writes_per_min")) }) : t("not_counted")}</div>
         <div class="sub">${storesCounted ? t("saved_files_sub", { value: amount(sum(saving, "store_kib_per_min")) }) : t("not_this_version")}</div></div>
+      <div class="tile"><div class="label">${t("registry_updates")}</div>
+        <div class="value">${t("per_min", { value: amount(sum(registering, "registry_updates_per_min")) })}</div>
+        <div class="sub">${t("registry_updates_sub")}</div></div>
       <div class="tile"><div class="label">${t("window")}</div>
         <div class="value">${t("minutes", { minutes: report.window_minutes })}</div>
         <div class="sub">${t("counted_where")}</div></div>
@@ -1621,7 +1657,7 @@ class IntegrationInsightsPanel extends HTMLElement {
       const key = `${table}:${item.domain}`;
       const expanded = this._expanded.has(key);
       const name = this._displayName(item.domain);
-      return `<div class="row ${table === "files" ? "files" : "states"}" data-action="toggle" data-value="${escapeHtml(key)}" role="button" tabindex="0" aria-expanded="${expanded}">
+      return `<div class="row ${table === "logs" ? "states" : "files"}" data-action="toggle" data-value="${escapeHtml(key)}" role="button" tabindex="0" aria-expanded="${expanded}">
           <div class="name">
             <div class="title"><svg class="chev" viewBox="0 0 24 24"><path fill="currentColor" d="M8.59,16.58L13.17,12L8.59,7.41L10,6L16,12L10,18L8.59,16.58Z"></path></svg>
               <span>${escapeHtml(name)}</span></div>
@@ -1650,6 +1686,9 @@ class IntegrationInsightsPanel extends HTMLElement {
     const fileRows = sorted(saving, this._filesSort, this._filesAscending)
       .map((item) => row("files", item, [rate(item.store_writes_per_min), amount(item.store_kib_per_min || 0)]))
       .join("");
+    const registryRows = sorted(registering, this._registrySort, this._registryAscending)
+      .map((item) => row("registry", item, [rate(item.registry_updates_per_min), rate(item.registry_saves_per_min)]))
+      .join("");
     const logs = logged.length
       ? `<div class="card">
         <div class="card-head states"><div>${t("col_log")}</div>${header("sort-logs", this._logsSort, this._logsAscending, [
@@ -1667,8 +1706,15 @@ class IntegrationInsightsPanel extends HTMLElement {
       : `<div class="card"><div class="message">${
           storesCounted ? t("no_files_saved") : t("files_not_counted")
         }</div></div>`;
+    const registry = registering.length
+      ? `<div class="card">
+        <div class="card-head files"><div>${t("registry_updates")}</div>${header("sort-registry", this._registrySort, this._registryAscending, [
+          ["registry_updates_per_min", t("col_updates")],
+          ["registry_saves_per_min", t("col_saves")],
+        ])}</div>${registryRows}</div>`
+      : `<div class="card"><div class="message">${t("no_registry_updates")}</div></div>`;
     const updated = this._updated ? this._updated.toLocaleTimeString(LOCALE) : "";
-    return `${tiles}${logs}${files}
+    return `${tiles}${logs}${files}${registry}
       <div class="footer">${t("logs_footer", { time: updated })}</div>`;
   }
 
@@ -1688,6 +1734,10 @@ class IntegrationInsightsPanel extends HTMLElement {
     }
     if (table === "files" && item.storage) {
       parts.push(`<h3>${t("files_saved_most")}</h3><div class="pairs">${chips(item.storage.files, "/min")}</div>`);
+    }
+    if (table === "registry" && item.registry) {
+      parts.push(`<p class="note">${registrySummary(item.registry)}</p>`);
+      parts.push(`<h3>${t("registry_changed_most")}</h3><div class="pairs">${chips(item.registry.fields, "/min")}</div>`);
     }
     return `<div class="detail">${parts.join("") || `<p class="note">${t("nothing_window")}</p>`}</div>`;
   }
@@ -1739,6 +1789,7 @@ class IntegrationInsightsPanel extends HTMLElement {
         : t(notices === 1 ? "worth_a_look_one" : "worth_a_look", { count: notices });
     const parts = [t("checked_loop"), t("checked_background"), t("checked_states"), t("checked_logs")];
     if (this._data?.report?.sampler?.stores_counted !== false) parts.push(t("checked_files"));
+    parts.push(t("checked_registry"));
     if (this._memory?.memory?.latest?.previous_taken) parts.push(t("checked_memory"));
     const checked = joinList(parts);
     const state = measuring ? "info" : verdict;
@@ -1884,6 +1935,14 @@ class IntegrationInsightsPanel extends HTMLElement {
         .join("");
       parts.push(
         `<h3>${t("saved_files")}</h3><p class="note">${t("saves_summary", { saves: amount(st.writes_per_min), kib: amount(st.kib_per_min) })}</p><div class="pairs">${chips}</div>`
+      );
+    }
+    if (item.registry) {
+      const chips = Object.entries(item.registry.fields)
+        .map(([key, value]) => `<span class="chip">${escapeHtml(key)} · ${value}/min</span>`)
+        .join("");
+      parts.push(
+        `<h3>${t("registry_updates")}</h3><p class="note">${registrySummary(item.registry)}</p><div class="pairs">${chips}</div>`
       );
     }
     if (item.stall) {
