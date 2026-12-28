@@ -376,10 +376,20 @@ class Insights:
 
     def _device_owner(self, data: Mapping[str, Any]) -> str | None:
         """Return the integration of a device, also when it was just removed."""
+        # Home Assistant 2026.12 gives a device a single config_entry_id and
+        # deprecates primary_config_entry (removed in 2027.10); older versions
+        # only have primary_config_entry.
         if (device := dr.async_get(self.hass).async_get(data["device_id"])) is not None:
-            entry_id = device.primary_config_entry
+            entry_id = (
+                device.config_entry_id
+                if hasattr(device, "config_entry_id")
+                else device.primary_config_entry
+            )
         else:
-            entry_id = (data.get("device") or {}).get("primary_config_entry")
+            removed = data.get("device") or {}
+            entry_id = removed.get("config_entry_id") or removed.get(
+                "primary_config_entry"
+            )
         if entry_id is None:
             return None
         entry = self.hass.config_entries.async_get_entry(entry_id)
