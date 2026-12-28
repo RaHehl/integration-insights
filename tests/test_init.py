@@ -661,3 +661,28 @@ async def test_failed_service_calls_count_for_the_service(
         2 * domains["automation"]["log_errors_per_min"]
     )
     assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_device_owner_reads_config_entry_id(hass: HomeAssistant) -> None:
+    """A device is attributed via config_entry_id, also for a removed device.
+
+    Home Assistant 2026.12 deprecates primary_config_entry; a removed device
+    that only carries config_entry_id still belongs to its integration.
+    """
+    foo = MockConfigEntry(domain="foo")
+    foo.add_to_hass(hass)
+    entry = MockConfigEntry(domain=DOMAIN)
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    insights = entry.runtime_data
+    device = dr.async_get(hass).async_get_or_create(
+        config_entry_id=foo.entry_id, identifiers={("foo", "owner")}
+    )
+    assert insights._device_owner({"device_id": device.id}) == "foo"
+    removed = {"device_id": "gone", "device": {"config_entry_id": foo.entry_id}}
+    assert insights._device_owner(removed) == "foo"
+    legacy = {"device_id": "gone", "device": {"primary_config_entry": foo.entry_id}}
+    assert insights._device_owner(legacy) == "foo"
+    assert insights._device_owner({"device_id": "gone"}) is None
+    assert await hass.config_entries.async_unload(entry.entry_id)
